@@ -1,5 +1,5 @@
 # Cenario Gherkin executado com Cucumber 7.18 (pt) sobre o contexto Spring + H2
-# Comando: ./mvnw -B clean verify | Data: 2026-12-01 14:30 | Base: c260072 + alteracoes desta entrega
+# Comando: ./mvnw -B clean verify | Data: 2026-12-01 14:30 | Base: e90f09f + alteracoes desta entrega
 # Feature: src/test/resources/features/alocacao/alocacao_compatibilidade_fefo.feature
 
 Cenário: Alocar bolsas compatíveis respeitando FEFO

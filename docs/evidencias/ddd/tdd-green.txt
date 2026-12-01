@@ -1,6 +1,6 @@
 # Fase GREEN - testes do dominio Alocacao (TDD)
 # Comando: ./mvnw -B test -Dgroups=dominio
-# Data: 2026-12-01 14:19 | Commit pai (RED): 3b1faba
+# Data: 2026-12-01 14:19 | Commit pai (RED): 8b59362
 
 
 Total: 42 testes do dominio (Tests run por classe acima), 0 falhas, 0 erros
