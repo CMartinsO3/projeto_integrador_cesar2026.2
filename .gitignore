@@ -34,3 +34,8 @@ build/
 
 ### Docker ###
 *.log
+
+### Segredos locais ###
+.env
+.env.*
+!.env.example
