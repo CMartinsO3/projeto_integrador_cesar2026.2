@@ -131,6 +131,8 @@ A esteira é a da Parte 1, com um gate a mais para o domínio:
 | [`ci.yml`](../../.github/workflows/ci.yml) | push em `feature/**`, `fix/**`, `chore/**`; PR para `main` | `testes-dominio` (TDD, sem Spring) → `test` (`verify` com Cucumber; relatório como artefato) → `docker-build` → `compose-smoke` (API + PostgreSQL; health, SHA em `/actuator/info`, topologia e `401` em `/api/v1/alocacoes`) |
 | [`deploy.yml`](../../.github/workflows/deploy.yml) | push em `main` ou manual (rollback por `target_sha`) | `test` (domínio + `verify`) → `publish-image` (GHCR, tags SHA e `latest`, versão `2.0.0-ddd`) → `deploy` (Render Deploy Hook e espera até `/actuator/health` = UP e `/actuator/info` com o SHA) |
 
+**Validação local do container** ([saída](../evidencias/ddd/smoke-compose-postgres.txt)): `docker compose up --build` gerou a imagem (com os 181 testes rodando no estágio de build) e subiu a API com PostgreSQL 16. Resultados: `/actuator/health` UP, `/actuator/info` com o SHA, `401` sem login e uma alocação real `201 CONFIRMADA` gravada nas tabelas `alocacao` e `alocacao_item`. Esse teste revelou um bug que já existia na `main`: o perfil `postgres` não trocava o driver do H2 e a aplicação não subia com PostgreSQL. A correção está em `application-postgres.properties`.
+
 Para a versão nova ficar no ar:
 
 1. No repositório, em **Settings → Environments → production**, configure os secrets `RENDER_DEPLOY_HOOK_URL` e `PUBLIC_APP_URL`.

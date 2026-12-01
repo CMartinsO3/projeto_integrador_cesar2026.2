@@ -1,0 +1,26 @@
+# Smoke test local: docker compose (API + PostgreSQL 16) | 2026-12-01 14:37
+hemoflow-api  hemoflow-ddd-api  Up 25 seconds (healthy)
+hemoflow-db  postgres:16.4-alpine  Up 4 minutes (healthy)
+
+GET /actuator/health -> {"status":"UP"}
+GET /actuator/info   -> {"app":{"name":"HemoFlow - Gestao e Distribuicao de Hemocomponentes","version":"0.0.1-SNAPSHOT","git-sha":"3bc80356670db999547c7e87d6a59bed16659654-local","arquitetura":"monolito modular DDD - contexto core Alocacao em camadas"}}
+GET /api/v1/topologia -> HTTP 200
+POST /api/v1/alocacoes sem login -> HTTP 401
+POST /api/v1/auth/login-admin (usuario do seed) -> HTTP 200
+Requisicao PENDENTE escolhida: 1
+
+POST /api/v1/alocacoes {"requisicaoId":1}
+{"id":"e03318b6-6b18-4fa9-85af-b3b30e7b0f19","requisicaoId":1,"tipoReceptor":"A_POS","hemocomponente":"HEMACIAS","quantidade":1,"janelaEntrega":"2026-12-01T23:37:02.35158","dataDecisao":"2026-12-01","status":"CONFIRMADA","motivoCancelamento":null,"itens":[{"ordem":1,"bolsaId":9,"bolsa":"VENC-001","tipoSanguineo":"O_NEG","tipoRotulo":"O−","validade":"2026-12-02"}]}
+-> HTTP 201
+
+Postgres (tabelas do contexto Alocacao):
+ requisicao_id |   status   | quantidade | data_decisao 
+---------------+------------+------------+--------------
+             1 | CONFIRMADA |          1 | 2026-12-01
+(1 row)
+
+ ordem | bolsa_codigo | tipo_sanguineo |  validade  
+-------+--------------+----------------+------------
+     1 | VENC-001     | O_NEG          | 2026-12-02
+(1 row)
+
