@@ -165,6 +165,17 @@ Screencast com a aplicação Spring Boot em execução, mostrando o comportament
 
 📺 **Assista no YouTube:** [Link do vídeo](https://youtu.be/xlbxofelSpA)
 
+### 🚀 Entrega U2 — Remodelagem em código (DDD)
+
+O planejamento da remodelagem ([docs/arquitetura](./docs/arquitetura/README.md)) agora existe em código, a partir do contexto core **Alocação**. Detalhes em [docs/arquitetura/implementacao-ddd.md](./docs/arquitetura/implementacao-ddd.md).
+
+* **Contextos e camadas:** `alocacao/` com `apresentacao`, `aplicacao`, `dominio` e `infraestrutura`. Os outros contextos continuam nos pacotes legados (Strangler Fig) e são acessados por camadas anticorrupção. Sete regras ArchUnit verificam as dependências a cada build.
+* **Agregado e objetos de valor:** `Alocacao` com as invariantes I1–I6, `ItemAlocado`, VOs `Quantidade`, `Validade`, `JanelaEntrega`, `BolsaRef`, `RequisicaoRef`, `AlocacaoId`, `PedidoAlocacao` e `BolsaCandidata`, serviços `PoliticaCompatibilidadeAboRh` e `SelecionadorFEFO`, e eventos `AlocacaoConfirmada`, `EstoqueInsuficiente` e `AlocacaoCancelada`.
+* **Gherkin + Cucumber:** [alocacao_compatibilidade_fefo.feature](./src/test/resources/features/alocacao/alocacao_compatibilidade_fefo.feature), com 2 cenários e 18 passos aprovados ([saída](./docs/evidencias/ddd/cucumber.txt)).
+* **TDD na esteira:** 42 testes unitários do domínio, com commits RED ([saída](./docs/evidencias/ddd/tdd-red.txt)) e GREEN ([saída](./docs/evidencias/ddd/tdd-green.txt)) separados. Eles rodam no job `testes-dominio` do CI e no gate do deploy. A suíte completa tem 181 testes ([saída](./docs/evidencias/ddd/suite-completa.txt)).
+* **Deploy:** esteira da Parte 1 (`ci.yml` + `deploy.yml`: GitHub Actions → GHCR → Render, com verificação do SHA em `/actuator/info`).
+* **API nova:** `POST /api/v1/alocacoes`, `GET /api/v1/alocacoes/{id}`, `GET /api/v1/alocacoes?requisicaoId=` e `POST /api/v1/alocacoes/{id}/cancelamento` (perfil ADMIN).
+
 <!--
 ### 🚀 Entrega 02
 * Artefato 1: [link]
@@ -195,10 +206,12 @@ A aplicação sobe em [http://localhost:8080](http://localhost:8080) com dados s
 
 ### Pipeline / deploy inicial
 
-* **CI:** GitHub Actions em `.github/workflows/ci.yml` — `./mvnw -B verify` em push/PR.
-* **Container:**
+* **CI:** GitHub Actions em `.github/workflows/ci.yml`. Roda os testes do domínio (`-Dgroups="dominio | aplicacao | arquitetura"`), depois `./mvnw -B verify` com Cucumber, o build da imagem e um smoke test com PostgreSQL.
+* **CD:** `.github/workflows/deploy.yml`. Em push na `main`, roda os testes, publica a imagem no GHCR e aciona o Render, esperando `/actuator/info` responder com o SHA. Precisa dos secrets `RENDER_DEPLOY_HOOK_URL` e `PUBLIC_APP_URL` no environment `production`.
+* **Container (API + PostgreSQL):**
 
 ```bash
+cp .env.example .env
 docker compose up --build
 ```
 
@@ -216,6 +229,8 @@ $ cd hemoflow
 | Requisições | GET/POST | `/api/v1/requisicoes` |
 | Processamento integrado (hash, compatibilidade, FEFO e rota) | POST | `/api/v1/requisicoes/{id}/processar` |
 | Alocação (compatibilidade, FEFO e disponibilidade de rota) | POST | `/api/v1/requisicoes/{id}/alocar` |
+| Alocação DDD (contexto core, agregado `Alocacao`) | POST/GET | `/api/v1/alocacoes`, `/api/v1/alocacoes/{id}`, `/api/v1/alocacoes/{id}/cancelamento` |
+| Health e versão implantada | GET | `/actuator/health`, `/actuator/info` |
 | H2 Console | GET | `/h2-console` (JDBC: `jdbc:h2:mem:hemoflow`) |
 
 Exemplo de rota Hemocentro → Hospital C (via nó intermediário, 35 min):
