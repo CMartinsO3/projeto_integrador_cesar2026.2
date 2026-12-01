@@ -9,6 +9,7 @@ Este documento é a parte em código do [planejamento da remodelagem](README.md)
 | Cenário Gherkin executando com Cucumber | [`alocacao_compatibilidade_fefo.feature`](../../src/test/resources/features/alocacao/alocacao_compatibilidade_fefo.feature), com 2 cenários e 18 passos ([saída](../evidencias/ddd/cucumber.txt)) |
 | Testes unitários do domínio (TDD) na esteira | Job `testes-dominio` do [CI](../../.github/workflows/ci.yml) e gate do [deploy](../../.github/workflows/deploy.yml); RED e GREEN em commits separados |
 | Versão nova no ar pelo deploy da Parte 1 | [`deploy.yml`](../../.github/workflows/deploy.yml): GitHub Actions → GHCR → Render ([como publicar](#esteira-e-deploy)) |
+| Vídeo explicativo | [YouTube](https://youtu.be/XTlzpqTfU7M) (4min48s); roteiro, telas e script de demonstração em [`docs/video-ddd/`](../video-ddd/) |
 | SDD (opcional) | A [especificação do contexto](#especificação-do-contexto-alocação-sdd) abaixo foi escrita antes do código e guiou os testes |
 
 ## Contextos no código

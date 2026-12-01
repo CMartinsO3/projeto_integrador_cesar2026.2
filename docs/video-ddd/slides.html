@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>HemoFlow DDD — telas do vídeo</title>
+<style>
+  :root { --bg:#0f1720; --card:#16212d; --line:#26364a; --txt:#e8edf3; --mute:#93a4b8; --red:#d64541; --red2:#8f1d1a; --ok:#3fb950; --warn:#e3b341; --code:#0b1118; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--txt);
+    font-family:"Segoe UI", "Inter", system-ui, sans-serif; }
+  .slide { display:none; position:absolute; inset:0; padding:90px 120px; }
+  .slide.on { display:block; }
+  .tag { display:inline-block; font-size:24px; letter-spacing:3px; text-transform:uppercase; color:var(--red); font-weight:700; margin-bottom:18px; }
+  h1 { font-size:76px; line-height:1.05; font-weight:800; }
+  h2 { font-size:58px; font-weight:800; margin-bottom:40px; }
+  p, li { font-size:32px; line-height:1.45; color:var(--txt); }
+  .mute { color:var(--mute); }
+  .foot { position:absolute; left:120px; right:120px; bottom:50px; display:flex; justify-content:space-between; font-size:22px; color:var(--mute); border-top:1px solid var(--line); padding-top:18px; }
+  .grid { display:grid; gap:28px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:30px 34px; }
+  .card h3 { font-size:30px; margin-bottom:12px; }
+  .card p, .card li { font-size:26px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:16px; padding:28px 32px; font-family:"Cascadia Code","Consolas",monospace; font-size:25px; line-height:1.5; color:#c9d4e0; white-space:pre; overflow:hidden; }
+  .k { color:#ff7b72; } .t { color:#79c0ff; } .s { color:#a5d6ff; } .c { color:#6e7f92; } .g { color:var(--ok); } .r { color:#ff7b72; } .y { color:var(--warn); }
+  .pill { display:inline-block; padding:8px 18px; border-radius:999px; font-size:24px; font-weight:700; margin:6px 10px 6px 0; }
+  .pill.ok { background:rgba(63,185,80,.15); color:var(--ok); border:1px solid rgba(63,185,80,.5); }
+  .pill.red { background:rgba(214,69,65,.15); color:#ff8a85; border:1px solid rgba(214,69,65,.5); }
+  .drop { width:22px; height:30px; background:var(--red); border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; display:inline-block; transform:rotate(180deg); margin-right:16px; vertical-align:middle; }
+  .big { font-size:120px; font-weight:800; color:var(--red); line-height:1; }
+  table { border-collapse:collapse; width:100%; }
+  td, th { font-size:26px; padding:14px 18px; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--mute); font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- 0: título -->
+<section class="slide" data-s="0" style="display:none">
+  <div style="margin-top:230px">
+    <div class="tag"><span class="drop"></span>Projeto Integrador · CESAR School · 2026.2</div>
+    <h1 style="font-size:120px">HemoFlow</h1>
+    <p class="mute" style="font-size:38px;margin-top:14px">Gestão e distribuição de hemocomponentes</p>
+    <p style="font-size:46px;margin-top:70px;font-weight:700">Refatoração com <span style="color:var(--red)">Domain-Driven Design</span></p>
+    <p class="mute" style="margin-top:14px">Contexto core: Alocação</p>
+  </div>
+</section>
+
+<!-- 1: roteiro do vídeo -->
+<section class="slide" data-s="1">
+  <div class="tag">O que este vídeo mostra</div>
+  <h2>Cinco entregas, em código</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:20px">
+    <div class="card"><h3>1 · Contextos e camadas</h3><p class="mute">pacote alocacao/ em 4 camadas + ArchUnit</p></div>
+    <div class="card"><h3>2 · Agregado e objetos de valor</h3><p class="mute">Alocacao, invariantes I1–I6, eventos</p></div>
+    <div class="card"><h3>3 · Gherkin com Cucumber</h3><p class="mute">cenário do planejamento, executável</p></div>
+    <div class="card"><h3>4 · TDD na esteira</h3><p class="mute">commits RED → GREEN, job testes-dominio</p></div>
+    <div class="card" style="grid-column:span 2"><h3>5 · Deploy</h3><p class="mute">esteira da Parte 1: GitHub Actions → GHCR → Render</p></div>
+  </div>
+  <div class="foot"><span>PR #32 · feature/ddd-remodelagem → main</span><span>docs/arquitetura/implementacao-ddd.md</span></div>
+</section>
+
+<!-- 2: problema e estratégia -->
+<section class="slide" data-s="2">
+  <div class="tag">Ponto de partida</div>
+  <h2>Do monólito por camada técnica aos contextos</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h3 class="r">Antes</h3><ul style="margin-left:28px">
+      <li>pacotes api/, dominio/, estoque/, persistencia/</li>
+      <li>"Hospital" e "Status" com vários significados</li>
+      <li>controller acessando o repositório direto</li></ul></div>
+    <div class="card"><h3 class="g">Planejamento (ADR-001 e 003)</h3><ul style="margin-left:28px">
+      <li>8 bounded contexts</li>
+      <li>core: <b>Alocação</b> e Logística</li>
+      <li>Strangler Fig: Alocação reescrita do zero</li>
+      <li>legado acessado por camadas anticorrupção</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:28px"><p><b>Alocação</b> decide quais bolsas atendem cada pedido de hospital: compatibilidade ABO/Rh + FEFO.</p></div>
+</section>
+
+<!-- 3: camadas -->
+<section class="slide" data-s="3">
+  <div class="tag">Contextos e camadas</div>
+  <h2>alocacao/ em quatro camadas</h2>
+  <div class="grid" style="grid-template-columns:1.25fr 1fr">
+<pre><span class="t">alocacao/</span>
+├── <span class="y">apresentacao/</span>   AlocacaoController, DTOs
+├── <span class="y">aplicacao/</span>      AlocarRequisicaoHandler
+│   │                CancelarAlocacaoHandler
+│   └── <span class="y">portas/</span>    EstoquePort, RequisicoesPort,
+│                    PublicadorEventos
+├── <span class="y">dominio/</span>        Alocacao, VOs, serviços,
+│   └── eventos/     <span class="c">// Java puro</span>
+└── <span class="y">infraestrutura/</span> JPA + ACLs do legado</pre>
+    <div>
+      <div class="card"><h3>ArchUnit · 7 regras no build</h3><ul style="margin-left:26px">
+        <li>domínio sem Spring, JPA ou legado</li>
+        <li>apresentação não toca em repositório</li>
+        <li>só a infraestrutura acessa o legado</li></ul></div>
+      <div class="card" style="margin-top:24px"><p>Violação colocada de propósito:</p>
+        <p style="margin-top:10px"><span class="pill red">3 regras falharam</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4: agregado -->
+<section class="slide" data-s="4">
+  <div class="tag">Modelo tático</div>
+  <h2>Agregado <span style="color:var(--red)">Alocacao</span> · invariantes</h2>
+  <table>
+    <tr><th>#</th><th>Regra</th></tr>
+    <tr><td class="y">I1</td><td>exatamente a quantidade pedida de bolsas</td></tr>
+    <tr><td class="y">I2</td><td>compatível (matriz ABO/Rh) e válida hoje e no dia da entrega</td></tr>
+    <tr><td class="y">I3</td><td>ordem FEFO, sem bolsa repetida</td></tr>
+    <tr><td class="y">I4</td><td>tudo ou nada: estoque insuficiente não separa nenhuma bolsa</td></tr>
+    <tr><td class="y">I5</td><td>não aloca para janela de entrega que já passou</td></tr>
+    <tr><td class="y">I6</td><td>PROPOSTA → CONFIRMADA | CANCELADA; CONFIRMADA → CANCELADA</td></tr>
+  </table>
+  <p style="margin-top:30px">Eventos: <span class="pill ok">AlocacaoConfirmada</span><span class="pill red">EstoqueInsuficiente</span><span class="pill ok">AlocacaoCancelada</span></p>
+</section>
+
+<!-- 5: objetos de valor -->
+<section class="slide" data-s="5">
+  <div class="tag">Objetos de valor</div>
+  <h2>Imutáveis, autovalidados, comparados por valor</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+<pre><span class="k">public record</span> <span class="t">Quantidade</span>(<span class="k">int</span> valor) {
+  <span class="k">public</span> <span class="t">Quantidade</span> {
+    <span class="k">if</span> (valor &lt; 1) <span class="k">throw new</span>
+      <span class="t">IllegalArgumentException</span>(...);
+  }
+}</pre>
+<pre><span class="k">public record</span> <span class="t">Validade</span>(<span class="t">LocalDate</span> data)
+    <span class="k">implements</span> <span class="t">Comparable</span>&lt;<span class="t">Validade</span>&gt; {
+  <span class="k">public boolean</span> vencidaEm(<span class="t">LocalDate</span> dia) {
+    <span class="k">return</span> data.isBefore(dia);
+  }
+}</pre>
+  </div>
+  <p style="margin-top:34px">Também: <b>JanelaEntrega</b>, <b>BolsaRef</b>, <b>RequisicaoRef</b>, <b>AlocacaoId</b>, <b>PedidoAlocacao</b>, <b>BolsaCandidata</b>.</p>
+  <p class="mute" style="margin-top:14px">A Bolsa pertence ao Estoque: o agregado guarda só a referência e o que foi decidido.</p>
+</section>
+
+<!-- 6: TDD -->
+<section class="slide" data-s="6">
+  <div class="tag">TDD</div>
+  <h2>RED → GREEN, em commits separados</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><p class="mute">8b59362 · test(alocacao): fase RED</p><p class="big" style="margin-top:20px">41<span style="font-size:48px;color:var(--mute)"> / 42</span></p><p class="r" style="margin-top:10px">testes falhando (esqueleto sem regra)</p></div>
+    <div class="card"><p class="mute">e90f09f · feat(alocacao): fase GREEN</p><p class="big" style="margin-top:20px;color:var(--ok)">42<span style="font-size:48px;color:var(--mute)"> / 42</span></p><p class="g" style="margin-top:10px">testes passando</p></div>
+  </div>
+<pre style="margin-top:30px">$ ./mvnw test <span class="s">"-Dgroups=dominio | aplicacao | arquitetura"</span>
+<span class="g">Tests run: 57, Failures: 0, Errors: 0</span>   <span class="c">// sem Spring, em segundos · job testes-dominio</span></pre>
+</section>
+
+<!-- 7: Gherkin -->
+<section class="slide" data-s="7">
+  <div class="tag">Gherkin + Cucumber</div>
+<pre style="font-size:23px;line-height:1.45"><span class="k">Contexto:</span> Dado que hoje é <span class="s">"01/12/2030"</span>
+  E o estoque possui as bolsas de hemácias disponíveis:
+    | BOL-0007 | A+ | 20/12/2030 |   | BOL-0042 | O- | 05/12/2030 |
+    | BOL-0101 | B+ | 03/12/2030 |   | BOL-0150 | A+ | 30/11/2030 |
+<span class="k">Cenário:</span> Alocar bolsas compatíveis respeitando FEFO
+  Dado que o Hospital da Restauração abriu a requisição <span class="s">"REQ-17"</span>  (A+, Hemácias, 2)
+  Quando o operador solicitar a alocação da requisição <span class="s">"REQ-17"</span>
+  Então a alocação deve ser confirmada com as bolsas na ordem:
+    | 1 | <span class="g">BOL-0042</span> | O- |
+    | 2 | <span class="g">BOL-0007</span> | A+ |
+  E a bolsa <span class="s">"BOL-0101"</span> não deve ser considerada por ser incompatível com A+
+  E a bolsa <span class="s">"BOL-0150"</span> não deve ser considerada por estar vencida
+  E o evento <span class="s">"AlocacaoConfirmada"</span> deve ser publicado para a Logística</pre>
+  <p style="margin-top:26px"><span class="pill ok">2 Scenarios (2 passed)</span><span class="pill ok">18 Steps (18 passed)</span></p>
+</section>
+
+<!-- 8: esteira -->
+<section class="slide" data-s="8">
+  <div class="tag">Esteira CI/CD · Parte 1</div>
+  <h2>Quatro jobs verdes no PR #32</h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card"><p class="g">✔ testes-dominio</p><p class="mute">57 testes, sem Spring</p></div>
+    <div class="card"><p class="g">✔ test</p><p class="mute">181 testes + Cucumber</p></div>
+    <div class="card"><p class="g">✔ docker-build</p><p class="mute">imagem multi-stage</p></div>
+    <div class="card"><p class="g">✔ compose-smoke</p><p class="mute">API + PostgreSQL real</p></div>
+  </div>
+  <div class="card" style="margin-top:28px"><h3 class="y">Bug encontrado pelo smoke test</h3><p>O perfil postgres ainda usava o driver do H2: a aplicação não subia. Corrigido em application-postgres.properties.</p></div>
+  <div class="card" style="margin-top:28px"><h3>Deploy ao integrar na main</h3><p>testes → imagem no GHCR (2.0.0-ddd) → Render → espera <span class="s">/actuator/info</span> responder com o commit implantado</p></div>
+</section>
+
+<!-- 9: encerramento -->
+<section class="slide" data-s="9">
+  <div class="tag">Resumo</div>
+  <h2>Alocação em DDD, testada e na esteira</h2>
+  <ul style="margin-left:30px">
+    <li>contexto core em três camadas, fronteiras verificadas pelo ArchUnit</li>
+    <li>agregado que protege as regras + objetos de valor</li>
+    <li>testes escritos antes do código (RED → GREEN)</li>
+    <li>cenário Gherkin executável com Cucumber</li>
+    <li>esteira que valida tudo antes do deploy</li>
+  </ul>
+  <div class="card" style="margin-top:40px"><h3>Próximos passos</h3><p class="mute">Logística consumindo os eventos da Alocação · um schema por contexto no banco</p></div>
+  <div class="foot"><span>github.com/CMartinsO3/projeto_integrador_cesar2026.2 · PR #32</span><span>HemoFlow · 2026.2</span></div>
+</section>
+
+<script>
+  var n = new URLSearchParams(location.search).get("s") || "0";
+  var el = document.querySelector('[data-s="' + n + '"]');
+  el.style.display = "block";
+</script>
+</body>
+</html>

@@ -169,6 +169,10 @@ Screencast com a aplicação Spring Boot em execução, mostrando o comportament
 
 O planejamento da remodelagem ([docs/arquitetura](./docs/arquitetura/README.md)) agora existe em código, a partir do contexto core **Alocação**. Detalhes em [docs/arquitetura/implementacao-ddd.md](./docs/arquitetura/implementacao-ddd.md).
 
+📺 **Vídeo explicativo:** [HemoFlow refatorado com DDD no YouTube](https://youtu.be/XTlzpqTfU7M) (4min48s)
+
+🔀 **Pull request:** [#32 — Remodelagem DDD](https://github.com/CMartinsO3/projeto_integrador_cesar2026.2/pull/32)
+
 * **Contextos e camadas:** `alocacao/` com `apresentacao`, `aplicacao`, `dominio` e `infraestrutura`. Os outros contextos continuam nos pacotes legados (Strangler Fig) e são acessados por camadas anticorrupção. Sete regras ArchUnit verificam as dependências a cada build.
 * **Agregado e objetos de valor:** `Alocacao` com as invariantes I1–I6, `ItemAlocado`, VOs `Quantidade`, `Validade`, `JanelaEntrega`, `BolsaRef`, `RequisicaoRef`, `AlocacaoId`, `PedidoAlocacao` e `BolsaCandidata`, serviços `PoliticaCompatibilidadeAboRh` e `SelecionadorFEFO`, e eventos `AlocacaoConfirmada`, `EstoqueInsuficiente` e `AlocacaoCancelada`.
 * **Gherkin + Cucumber:** [alocacao_compatibilidade_fefo.feature](./src/test/resources/features/alocacao/alocacao_compatibilidade_fefo.feature), com 2 cenários e 18 passos aprovados ([saída](./docs/evidencias/ddd/cucumber.txt)).

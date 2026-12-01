@@ -39,3 +39,7 @@ build/
 .env
 .env.*
 !.env.example
+
+### Midia gerada para o video (publicado no YouTube) ###
+docs/video-ddd/*.mp4
+docs/video-ddd/*.mp3
