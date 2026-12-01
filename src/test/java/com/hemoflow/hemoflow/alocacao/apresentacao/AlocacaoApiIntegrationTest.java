@@ -41,7 +41,7 @@ import com.hemoflow.hemoflow.persistencia.RequisicaoRepository;
  * Integração das três camadas do contexto Alocação: HTTP → caso de uso → agregado →
  * JPA (H2) e de volta, incluindo autorização e tradução de erros.
  */
-@SpringBootTest
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:alocacao-api;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 @DisplayName("API /api/v1/alocacoes")
 class AlocacaoApiIntegrationTest {

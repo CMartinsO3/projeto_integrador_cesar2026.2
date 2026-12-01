@@ -19,7 +19,8 @@ import com.hemoflow.hemoflow.alocacao.dominio.eventos.EventoDominio;
 import io.cucumber.spring.CucumberContextConfiguration;
 
 @CucumberContextConfiguration
-@SpringBootTest
+// Banco H2 próprio: os cenários não enxergam nem alteram os dados dos testes legados.
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:alocacao-bdd;DB_CLOSE_DELAY=-1")
 @Import(CucumberSpringConfiguration.ConfiguracaoBdd.class)
 public class CucumberSpringConfiguration {
 
