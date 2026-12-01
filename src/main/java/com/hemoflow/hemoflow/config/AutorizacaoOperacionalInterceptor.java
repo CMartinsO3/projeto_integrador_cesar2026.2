@@ -87,6 +87,9 @@ public class AutorizacaoOperacionalInterceptor implements HandlerInterceptor {
                 || path.equals("/api/v1/auth/usuarios")) {
             return Set.of("ADMIN");
         }
+        if (path.startsWith("/api/v1/alocacoes")) {
+            return Set.of("ADMIN");
+        }
         if (path.matches("/api/v1/requisicoes/\\d+/(processar|alocar|status)")) {
             return Set.of("ADMIN");
         }
