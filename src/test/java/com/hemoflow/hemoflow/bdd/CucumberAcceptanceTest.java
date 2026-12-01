@@ -9,7 +9,7 @@ import org.junit.platform.suite.api.SelectClasspathResource;
 import org.junit.platform.suite.api.Suite;
 
 /** Executa os arquivos .feature de src/test/resources/features com o Cucumber, dentro do `mvn verify`. */
-@Suite
+@Suite(failIfNoTests = false) // o job de dominio filtra por tags; ai a suite fica vazia de proposito
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features")
 @ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.hemoflow.hemoflow.bdd")
