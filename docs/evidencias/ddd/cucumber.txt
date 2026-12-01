@@ -1,0 +1,26 @@
+# Cenario Gherkin executado com Cucumber 7.18 (pt) sobre o contexto Spring + H2
+# Comando: ./mvnw -B clean verify | Data: 2026-12-01 14:30 | Base: e90f09f + alteracoes desta entrega
+# Feature: src/test/resources/features/alocacao/alocacao_compatibilidade_fefo.feature
+
+Cenário: Alocar bolsas compatíveis respeitando FEFO
+  Dado que hoje é "01/12/2030"
+  E o estoque possui as bolsas de hemácias disponíveis:
+  Dado que o Hospital da Restauração abriu a requisição "REQ-17"
+  Quando o operador solicitar a alocação da requisição "REQ-17"
+  Então a alocação deve ser confirmada com as bolsas na ordem:
+  E a bolsa "BOL-0101" não deve ser considerada por ser incompatível com A+
+  E a bolsa "BOL-0150" não deve ser considerada por estar vencida
+  E as bolsas alocadas devem ficar com status "ALOCADA" no estoque
+  E a requisição "REQ-17" deve ficar com status "ALOCADA"
+  E o evento "AlocacaoConfirmada" deve ser publicado para a Logística
+Cenário: Estoque insuficiente não reserva nenhuma bolsa
+  Dado que hoje é "01/12/2030"
+  E o estoque possui as bolsas de hemácias disponíveis:
+  Dado que o Hospital da Restauração abriu a requisição "REQ-18"
+  Quando o operador solicitar a alocação da requisição "REQ-18"
+  Então a alocação deve ser recusada por estoque insuficiente com 1 de 2 bolsas
+  E nenhuma bolsa do estoque deve ser reservada
+  E a requisição "REQ-18" deve ficar com status "AGUARDANDO_ESTOQUE"
+  E o evento "EstoqueInsuficiente" deve ser publicado para a Logística
+2 Scenarios (2 passed)
+18 Steps (18 passed)

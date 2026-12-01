@@ -2,6 +2,8 @@
 
 Entrega de 24/11/2026: DDD (subdomínios, bounded contexts, glossário e mapa de contextos), modelo tático do contexto core com cenário Gherkin, arquitetura em três camadas, projeção com microsserviços (serverless opcional) e três cenários com orçamento.
 
+> **Implementação:** o contexto core Alocação já está em código, com DDD, três camadas, Cucumber e TDD na esteira. Veja [implementacao-ddd.md](implementacao-ddd.md).
+
 ## Documentos entregues
 
 | Arquivo | Conteúdo |

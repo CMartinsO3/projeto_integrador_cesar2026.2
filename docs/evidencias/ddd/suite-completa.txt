@@ -1,0 +1,40 @@
+# Suite completa - ./mvnw -B clean verify | Data: 2026-12-01 14:30
+
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.algoritmos.AlgoritmosU2Test
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.aplicacao.AlocarRequisicaoHandlerTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.apresentacao.AlocacaoApiIntegrationTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.AlocacaoTest$Reconstituir
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.AlocacaoTest$CicloDeVida
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.AlocacaoTest$Propor
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.AlocacaoTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest$ReferenciasTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest$JanelaEntregaTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest$ValidadeTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest$QuantidadeTest
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.ServicosDeDominioTest$Selecionador
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.ServicosDeDominioTest$Politica
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.dominio.ServicosDeDominioTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estatistica.AnaliseAvancadaServiceTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estatistica.EstatisticaMathTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estatistica.TaxaAtendimentoTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estoque.AgendamentoServiceTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estoque.CompatibilidadeAboRhTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estoque.EstoqueServiceIndiceTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estoque.EstoqueServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estoque.EstruturasEstoqueServiceTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estoque.FilaFEFOTest
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estoque.IndiceEstoqueTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estruturas.EstruturasTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estruturas.ListaEncadeadaOrdenadaTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.estruturas.TabelaHashTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.HemoflowApplicationTests
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.OperationalStoriesIntegrationTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.rede.RedeServiceTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.bdd.CucumberAcceptanceTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.hemoflow.hemoflow.alocacao.ArquiteturaAlocacaoTest
+
+Tests run: 181, Failures: 0, Errors: 0, Skipped: 0
+2 Scenarios (2 passed)
+18 Steps (18 passed)
+BUILD SUCCESS
