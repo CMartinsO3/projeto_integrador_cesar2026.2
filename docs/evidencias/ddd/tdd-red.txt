@@ -1,0 +1,57 @@
+# Fase RED - testes do dominio Alocacao (TDD)
+# Comando: ./mvnw -B test -Dgroups=dominio
+# Data: 2026-12-01 14:17 | Commit pai: c5ccc54
+
+[ERROR] Tests run: 3, Failures: 2, Errors: 1, Skipped: 0, Time elapsed: 0.056 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.AlocacaoTest$Reconstituir
+[ERROR] Tests run: 7, Failures: 0, Errors: 7, Skipped: 0, Time elapsed: 0.016 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.AlocacaoTest$CicloDeVida
+[ERROR] Tests run: 7, Failures: 1, Errors: 6, Skipped: 0, Time elapsed: 0.017 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.AlocacaoTest$Propor
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.024 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest$ReferenciasTest
+[ERROR] Tests run: 2, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 0.008 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest$JanelaEntregaTest
+[ERROR] Tests run: 3, Failures: 1, Errors: 2, Skipped: 0, Time elapsed: 0.008 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest$ValidadeTest
+[ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.049 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.ObjetosDeValorTest$QuantidadeTest
+[ERROR] Tests run: 5, Failures: 0, Errors: 5, Skipped: 0, Time elapsed: 0.008 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.ServicosDeDominioTest$Selecionador
+[ERROR] Tests run: 8, Failures: 0, Errors: 8, Skipped: 0, Time elapsed: 0.008 s <<< FAILURE! -- in com.hemoflow.hemoflow.alocacao.dominio.ServicosDeDominioTest$Politica
+[ERROR]   AlocacaoTest$Propor.naoAlocaParaJanelaDeEntregaJaExpirada:92 Unexpected exception type thrown, expected: <com.hemoflow.hemoflow.alocacao.dominio.RegraAlocacaoVioladaException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   AlocacaoTest$Reconstituir.rejeitaEstadoQueQuebraInvariantes:208 Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   AlocacaoTest$Reconstituir.rejeitaItemIncompativel:217 Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   ObjetosDeValorTest$JanelaEntregaTest.exigeDataHoraLimite:75 Expected java.lang.NullPointerException to be thrown, but nothing was thrown.
+[ERROR]   ObjetosDeValorTest$QuantidadeTest.rejeitaQuantidadeMenorQueUm:30 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ObjetosDeValorTest$QuantidadeTest.rejeitaQuantidadeMenorQueUm:30 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ObjetosDeValorTest$QuantidadeTest.rejeitaQuantidadeMenorQueUm:30 Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+[ERROR]   ObjetosDeValorTest$ReferenciasTest.alocacaoIdNovaEhUnicaENaoAceitaVazio:109 expected: not equal but was: <AlocacaoId[valor=fixo]>
+[ERROR]   ObjetosDeValorTest$ReferenciasTest.bolsaRefExigeIdECodigo:102 Expected java.lang.NullPointerException to be thrown, but nothing was thrown.
+[ERROR]   ObjetosDeValorTest$ReferenciasTest.requisicaoRefExigeIdPositivo:95 Expected java.lang.NullPointerException to be thrown, but nothing was thrown.
+[ERROR]   ObjetosDeValorTest$ValidadeTest.exigeData:47 Expected java.lang.NullPointerException to be thrown, but nothing was thrown.
+[ERROR]   AlocacaoTest$CicloDeVida.cancelamentoExigeMotivo:171 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$CicloDeVida.cancelarAlocacaoConfirmadaLiberaAsBolsasNoEvento:155 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$CicloDeVida.confirmarPublicaAlocacaoConfirmadaComBolsasEmOrdem:116 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$CicloDeVida.eventosSaoEntreguesUmaUnicaVez:131 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$CicloDeVida.naoCancelaDuasVezes:178 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$CicloDeVida.naoConfirmaDuasVezes:140 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$CicloDeVida.naoConfirmaQuandoOEstoqueFoiInsuficiente:148 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$Propor.escolheBolsasCompativeisEmOrdemFefo:46 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$Propor.estoqueInsuficienteNaoReservaNadaEPublicaEvento:74 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$Propor.itemGuardaTipoEValidadeDaBolsaNoMomentoDaDecisao:57 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$Propor.itensNaoPodemSerAlteradosDeFora:104 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$Propor.naoPegaMaisBolsasQueOPedido:66 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$Propor.propostaAindaNaoPublicaEventos:99 » UnsupportedOperation RED
+[ERROR]   AlocacaoTest$Reconstituir.recuperaEstadoSemGerarEventos:191 » UnsupportedOperation RED
+[ERROR]   ObjetosDeValorTest$JanelaEntregaTest.expiraQuandoODiaDaJanelaJaPassou:82 » UnsupportedOperation RED
+[ERROR]   ObjetosDeValorTest$ValidadeTest.bolsaVenceSomenteDepoisDoUltimoDiaDeValidade:54 » UnsupportedOperation RED
+[ERROR]   ObjetosDeValorTest$ValidadeTest.ordenaDaMaisProximaParaAMaisDistante:64 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Politica.abPositivoEhReceptorUniversalDeHemacias:49 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Politica.bloqueiaIncompatibilidadesClassicas:56 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Politica.demaisComponentesExigemTipoIdentico:77 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Politica.demaisComponentesExigemTipoIdentico:77 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Politica.demaisComponentesExigemTipoIdentico:77 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Politica.matrizTem27ParesCompativeisIgualAVersaoCpp:66 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Politica.oNegativoEhDoadorUniversalDeHemacias:41 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Politica.tipoNuloNuncaEhCompativel:83 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Selecionador.bolsaQueVenceAntesDaJanelaDeEntregaNaoEhElegivel:133 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Selecionador.cenarioGherkinOrdenaCompativeisEValidasPorValidade:96 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Selecionador.desempataPeloCodigoDaBolsaQuandoAValidadeEhIgual:108 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Selecionador.ignoraOutroComponenteEBolsaRepetida:119 » UnsupportedOperation RED
+[ERROR]   ServicosDeDominioTest$Selecionador.plasmaSoAceitaMesmoTipo:143 » UnsupportedOperation RED
+[ERROR] Tests run: 42, Failures: 11, Errors: 30, Skipped: 0
+
+BUILD FAILURE (exit 1)
