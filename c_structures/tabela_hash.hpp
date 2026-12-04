@@ -42,6 +42,8 @@ unsigned int hash_funcao(const char* chave);
 /* Posição da chave na tabela: hash_funcao(chave) % HASH_TAM. */
 unsigned int hash_posicao(const char* chave);
 
+/* Deixa os HASH_TAM buckets vazios e grupos = 0. Pré: t não inicializada ou já
+ * liberada com hash_liberar (senão os grupos antigos vazam). O(HASH_TAM). */
 void hash_inicializar(TabelaHash* t);
 
 /* Devolve o grupo da chave, criando-o (com lista FEFO vazia) se ainda não existir.
