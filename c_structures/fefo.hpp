@@ -39,6 +39,13 @@ int fefo_inserir_ordenado(ListaFefo* l, int bolsa_id, int validade, int hoje);
  * Retorna o id da bolsa, ou -1 se não houver bolsa válida. */
 int fefo_remover_primeira(ListaFefo* l, int hoje);
 
+/* Remove a primeira bolsa com o id informado, em qualquer posição. O(n).
+ * Retorna 1 se removeu, 0 se não encontrou o id. */
+int fefo_remover_por_id(ListaFefo* l, int bolsa_id);
+
+/* Descarta da cabeça todas as bolsas vencidas antes de hoje. O(q), q removidas. */
+size_t fefo_descartar_vencidas(ListaFefo* l, int hoje);
+
 /* Libera toda a memória da lista */
 void fefo_liberar(ListaFefo* l);
 

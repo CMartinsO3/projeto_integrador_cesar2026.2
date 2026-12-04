@@ -44,13 +44,7 @@ int fefo_inserir_ordenado(ListaFefo* l, int bolsa_id, int validade, int hoje) {
 int fefo_remover_primeira(ListaFefo* l, int hoje) {
     if (!l) return -1;
 
-    /* Bolsas que venceram dentro da lista estão sempre na frente (lista ordenada). */
-    while (l->cabeca && l->cabeca->validade < hoje) {
-        NoFefo* vencida = l->cabeca;
-        l->cabeca = vencida->proximo;
-        free(vencida);
-        l->tamanho--;
-    }
+    fefo_descartar_vencidas(l, hoje);
     if (!l->cabeca) return -1;
 
     NoFefo* remover = l->cabeca;
@@ -59,6 +53,37 @@ int fefo_remover_primeira(ListaFefo* l, int hoje) {
     free(remover);
     l->tamanho--;
     return id;
+}
+
+int fefo_remover_por_id(ListaFefo* l, int bolsa_id) {
+    if (!l) return 0;
+
+    NoFefo** p = &l->cabeca;
+    while (*p) {
+        if ((*p)->bolsa_id == bolsa_id) {
+            NoFefo* remover = *p;
+            *p = remover->proximo;
+            free(remover);
+            l->tamanho--;
+            return 1;
+        }
+        p = &(*p)->proximo;
+    }
+    return 0;
+}
+
+size_t fefo_descartar_vencidas(ListaFefo* l, int hoje) {
+    if (!l) return 0;
+    size_t descartadas = 0;
+    /* Bolsas vencidas ficam na frente porque a lista permanece ordenada. */
+    while (l->cabeca && l->cabeca->validade < hoje) {
+        NoFefo* vencida = l->cabeca;
+        l->cabeca = vencida->proximo;
+        free(vencida);
+        l->tamanho--;
+        descartadas++;
+    }
+    return descartadas;
 }
 
 void fefo_liberar(ListaFefo* l) {

@@ -52,7 +52,26 @@ int main() {
     confere(fefo_remover_primeira(&l, hoje) == 20, "empate -> id 20");
     confere(fefo_remover_primeira(&l, hoje) == 30, "empate -> id 30");
 
-    printf("--- 3. Bolsa vencida e descartada na insercao; vence na lista e e pulada ---\n");
+    printf("--- 3. Remocao por id sem alterar a ordem FEFO restante ---\n");
+    fefo_inserir_ordenado(&l, 41, 20261020, hoje);
+    fefo_inserir_ordenado(&l, 42, 20261025, hoje);
+    fefo_inserir_ordenado(&l, 43, 20261101, hoje);
+    confere(fefo_remover_por_id(&l, 42) == 1, "remove id do meio da lista");
+    confere(fefo_remover_por_id(&l, 99) == 0, "id inexistente nao altera a lista");
+    confere(l.tamanho == 2 && l.cabeca->bolsa_id == 41 && l.cabeca->proximo->bolsa_id == 43,
+            "os demais itens continuam ordenados");
+    confere(fefo_remover_por_id(&l, 41) == 1, "remove id da cabeca");
+    confere(fefo_remover_por_id(&l, 43) == 1 && l.tamanho == 0, "remove ultimo id");
+
+    fefo_inserir_ordenado(&l, 50, 20261012, hoje);
+    fefo_inserir_ordenado(&l, 51, 20261015, hoje);
+    fefo_inserir_ordenado(&l, 52, 20261020, hoje);
+    confere(fefo_descartar_vencidas(&l, 20261016) == 2, "descarta so os itens vencidos da cabeca");
+    confere(l.tamanho == 1 && l.cabeca->bolsa_id == 52, "preserva o primeiro item ainda valido");
+    fefo_liberar(&l);
+    fefo_inicializar(&l);
+
+    printf("--- 4. Bolsa vencida e descartada na insercao; vence na lista e e pulada ---\n");
     confere(fefo_inserir_ordenado(&l, 7, 20261009, hoje) == 0, "validade < hoje nao entra");
     confere(l.tamanho == 0, "lista continua vazia");
     confere(fefo_inserir_ordenado(&l, 8, 20261010, hoje) == 1, "vence hoje ainda e valida");
@@ -62,7 +81,7 @@ int main() {
     fefo_inserir_ordenado(&l, 5, 20261011, hoje);
     confere(fefo_remover_primeira(&l, 20261020) == -1, "so tinha bolsa vencida -> -1");
 
-    printf("--- 4. Aleatorio (semente fixa) contra o oraculo qsort ---\n");
+    printf("--- 5. Aleatorio (semente fixa) contra o oraculo qsort ---\n");
     srand(12345);
     enum { N = 300 };
     Item itens[N];

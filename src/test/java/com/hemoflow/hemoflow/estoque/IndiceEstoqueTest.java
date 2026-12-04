@@ -114,6 +114,26 @@ class IndiceEstoqueTest {
     }
 
     @Test
+    @DisplayName("Candidatas ABO/Rh de grupos diferentes são reunidas por validade e id via FEFO")
+    void candidatasCompativeisMantemOrdemFefoGlobal() {
+        IndiceEstoque indice = indiceEm(HOJE);
+        Bolsa aPos = bolsa(8, TipoSanguineo.A_POS, Hemocomponente.HEMACIAS, HOJE.plusDays(3));
+        Bolsa aNeg = bolsa(3, TipoSanguineo.A_NEG, Hemocomponente.HEMACIAS, HOJE.plusDays(2));
+        Bolsa oNeg = bolsa(2, TipoSanguineo.O_NEG, Hemocomponente.HEMACIAS, HOJE.plusDays(2));
+        Bolsa incompativel = bolsa(1, TipoSanguineo.B_NEG, Hemocomponente.HEMACIAS, HOJE.plusDays(1));
+        indice.registrar(aPos);
+        indice.registrar(aNeg);
+        indice.registrar(oNeg);
+        indice.registrar(incompativel);
+
+        assertEquals(
+                List.of(oNeg, aNeg, aPos),
+                indice.candidatasCompativeis(TipoSanguineo.A_POS, Hemocomponente.HEMACIAS));
+        assertEquals(1, indice.quantidade(TipoSanguineo.B_NEG, Hemocomponente.HEMACIAS),
+                "a bolsa incompatível permanece no grupo, mas não aparece nas candidatas");
+    }
+
+    @Test
     @DisplayName("Grupo inexistente: proxima() devolve null")
     void grupoInexistente() {
         IndiceEstoque indice = indiceEm(HOJE);

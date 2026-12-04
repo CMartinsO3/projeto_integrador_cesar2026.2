@@ -147,6 +147,18 @@ int indice_proxima(TabelaHash* t, int tipo, int hemocomponente, int hoje) {
     return id;
 }
 
+int indice_retirar(TabelaHash* t, int tipo, int hemocomponente, int bolsa_id) {
+    char chave[HASH_CHAVE_MAX];
+    if (!hash_montar_chave(chave, sizeof(chave), tipo, hemocomponente)) return 0;
+
+    Grupo* g = hash_buscar(t, chave);
+    if (!g || !fefo_remover_por_id(&g->fefo, bolsa_id)) return 0;
+    if (g->fefo.tamanho == 0) {
+        hash_remover(t, chave);
+    }
+    return 1;
+}
+
 size_t indice_quantidade(const TabelaHash* t, int tipo, int hemocomponente) {
     char chave[HASH_CHAVE_MAX];
     if (!hash_montar_chave(chave, sizeof(chave), tipo, hemocomponente)) return 0;

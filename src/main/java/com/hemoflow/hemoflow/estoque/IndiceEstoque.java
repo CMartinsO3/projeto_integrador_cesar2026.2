@@ -3,7 +3,6 @@ package com.hemoflow.hemoflow.estoque;
 import java.time.Clock;
 import java.util.Collection;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -127,22 +126,20 @@ public class IndiceEstoque {
      */
     public synchronized List<Bolsa> candidatasCompativeis(
             TipoSanguineo receptor, Hemocomponente hemocomponente) {
-        List<Bolsa> resultado = new ArrayList<>();
+        FilaFEFO resultadoOrdenado = new FilaFEFO(relogio);
         for (TipoSanguineo doador : TipoSanguineo.values()) {
             if (!CompatibilidadeAboRh.compativel(doador, receptor)) {
                 continue;
             }
             FilaFEFO fila = grupos.buscar(chave(doador, hemocomponente));
             if (fila != null) {
-                resultado.addAll(fila.listarValidas());
+                resultadoOrdenado.adicionarTodas(fila.listarValidas());
                 if (fila.estaVazia()) {
                     grupos.remover(chave(doador, hemocomponente));
                 }
             }
         }
-        resultado.sort(Comparator.comparing(Bolsa::getDataValidade)
-                .thenComparing(Bolsa::getId, Comparator.nullsLast(Comparator.naturalOrder())));
-        return resultado;
+        return resultadoOrdenado.listarValidas();
     }
 
     /** Consulta FEFO de um único grupo sanguíneo, sem retirar as bolsas do índice. */
