@@ -1,3 +1,13 @@
+/*
+ * pilha.cpp — pilha LIFO encadeada para o histórico de operações (Unidade 1).
+ * Equivalente Java: com.hemoflow.hemoflow.estruturas.PilhaSimples
+ *   (empilhar, desempilhar, espiar).
+ * Tempo: empilhar, desempilhar e espiar O(1) — só leem/trocam p->topo, sem
+ *   laço; pilha_liberar e pilha_imprimir O(n) (percorrem todos os nós).
+ *   Espaço: O(n), um NoPilha por operação guardada.
+ * C++ x Java: o nó desempilhado é liberado com free e a pilha vazia devolve -1;
+ *   em Java basta "topo = topo.proximo" (GC) e a pilha vazia lança exceção.
+ */
 #include "pilha.hpp"
 #include <stdio.h>
 #include <stdlib.h>

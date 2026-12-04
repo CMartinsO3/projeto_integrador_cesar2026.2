@@ -1,3 +1,13 @@
+/*
+ * fila.cpp — fila FIFO encadeada de requisições (Unidade 1).
+ * Equivalente Java: com.hemoflow.hemoflow.estruturas.FilaSimples
+ *   (enfileirar, desenfileirar, espiar).
+ * Tempo: enfileirar, desenfileirar e espiar O(1), pois o descritor guarda os
+ *   ponteiros frente e cauda e nenhuma delas tem laço; fila_liberar e
+ *   fila_imprimir O(n) (percorrem todos os nós). Espaço: O(n), um NoFila por item.
+ * C++ x Java: malloc/free manuais e retorno sentinela -1 para fila vazia; em
+ *   Java o GC recolhe o nó removido e a fila vazia lança IllegalStateException.
+ */
 #include "fila.hpp"
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,3 +1,13 @@
+/*
+ * lista.cpp — lista simplesmente encadeada de IDs de bolsas (Unidade 1).
+ * Equivalente Java: com.hemoflow.hemoflow.estruturas.ListaEncadeada
+ *   (inserirNoInicio, inserirNoFim, removerDoInicio, contem).
+ * Tempo: inserir/remover no início O(1) (só mexem em l->cabeca); inserir no fim
+ *   e lista_contem O(n) (o while percorre atual->proximo até o último nó);
+ *   lista_liberar O(n) (um free por nó). Espaço: O(n), um NoLista por bolsa.
+ * C++ x Java: aqui cada nó é criado com malloc e devolvido com free; em Java é
+ *   new No<>(dado) e o nó desligado é recolhido pelo coletor de lixo.
+ */
 #include "lista.hpp"
 #include <stdio.h>
 #include <stdlib.h>
