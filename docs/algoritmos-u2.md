@@ -18,7 +18,7 @@ Foram acrescentados nesta revisão:
 C++ `busca_sequencial` e Java `BuscaOrdenacao.sequencial` percorrem o vetor do índice zero ao fim e retornam o índice na primeira igualdade; ambos retornam -1 se não encontrarem. O laço visita no máximo n posições: pior caso O(n), melhor O(1), espaço auxiliar O(1).
 
 ### Busca binária
-C++ `busca_binaria` e Java `BuscaOrdenacao.binaria` mantêm limites `l` e `r`, calculam o meio e descartam metade do intervalo a cada comparação. Ambas exigem vetor previamente ordenado em ordem crescente. Pior caso O(log n), melhor O(1), espaço O(1) nas versões iterativas.
+C++ `busca_binaria` e Java `BuscaOrdenacao.binaria` mantêm os limites do intervalo (`esquerda` e `direita` em C++; `inicio` e `fim` em Java), calculam o meio e descartam metade do intervalo a cada comparação. Ambas exigem vetor previamente ordenado em ordem crescente. Pior caso O(log n), melhor O(1), espaço O(1) nas versões iterativas.
 
 ### Bubble Sort
 Ambas comparam vizinhos e trocam quando estão invertidos. O indicador `trocou` permite encerrar cedo quando uma passagem não realiza trocas. Pior caso O(n²), melhor O(n) com vetor já ordenado, espaço O(1).
@@ -53,7 +53,7 @@ Como a escolha é local e gulosa, o resultado não garante o menor custo total: 
 ## Integração realizada nesta revisão
 
 1. `IndiceEstoque.candidatasCompativeis` consulta os grupos da tabela hash para cada tipo doador compatível com o receptor. Cada grupo entrega seus itens pela fila FEFO; as listas são reunidas e ordenadas globalmente por validade crescente, sem retirar bolsas antes da confirmação da transação.
-2. `EstoqueService.alocar` agora usa o índice hash + FEFO, aplica a matriz ABO/Rh para hemácias e seleciona apenas bolsas que tenham rota encontrada entre a localização atual e o hospital solicitante. Depois de salvar as bolsas como `ALOCADA`, a retirada do índice acontece após o commit.
+2. `EstoqueService.alocar` delega para `ProcessadorPedidoService.processarPedido`, que usa o índice hash + FEFO, aplica a matriz ABO/Rh para hemácias e seleciona apenas bolsas que tenham rota encontrada entre a localização atual e o hospital solicitante. Depois de salvar as bolsas como `ALOCADA`, a retirada do índice acontece após o commit.
 3. `RedeService.calcularRotaVizinhoMaisProximo` monta o grafo com `NoRede` e `Ligacao` persistidos e aplica o algoritmo guloso do vizinho mais próximo, escolhendo o menor tempo entre os vizinhos não visitados a partir da origem do pedido. A distância em linha reta de cada ligação é calculada em quilômetros pela fórmula de Haversine a partir das coordenadas de origem e destino. A API `GET /api/v1/topologia` informa o tempo e a distância das ligações; `GET /api/v1/rotas/vizinho-mais-proximo?origemId=1&destinoId=2` informa o tempo e a distância total do percurso encontrado. A tela `/rotas` consome esses endpoints e exibe a sequência de pontos e as métricas no mapa.
 4. As ligações do banco são tratadas como direcionadas: o algoritmo só percorre o sentido origem → destino cadastrado. Para permitir retorno, cadastre também a ligação inversa.
 5. A matriz ABO/Rh implementada é a matriz de compatibilidade para hemácias. Para evitar aplicar indevidamente essa matriz a plasma, plaquetas e crioprecipitado, a alocação desses componentes exige tipo sanguíneo idêntico. Essa é uma regra conservadora provisória, não substitui validação transfusional nem matrizes específicas aprovadas pelo professor/especialista.
@@ -90,20 +90,27 @@ O custo `O(k log k + k(V+E))` do processador é um limite superior: ele pode int
 
 ## Execução dos testes
 
-C++:
+C++: cada teste tem um script em `c_structures/`, executado de dentro dessa pasta. Todos compilam com `g++ -Wall -Wextra -std=c++11` e executam o programa gerado:
 ```bash
-g++ -std=c++17 c_structures/busca_ordenacao.cpp c_structures/teste_busca_ordenacao.cpp -o teste_busca
-./teste_busca
-
-g++ -std=c++17 c_structures/roteador_vizinho.cpp c_structures/teste_roteador.cpp -o teste_rota
-./teste_rota
-
-g++ -std=c++17 c_structures/fefo.cpp c_structures/tabela_hash.cpp c_structures/compat_abo_rh.cpp c_structures/teste_hash.cpp -o teste_hash
-./teste_hash
+cd c_structures
+bash compile_busca_ordenacao.sh   # busca_ordenacao.cpp + teste_busca_ordenacao.cpp
+bash compile_roteador.sh          # roteador_vizinho.cpp + teste_roteador.cpp
+bash compile_compat.sh            # compat_abo_rh.cpp + teste_compat.cpp
+bash compile_fefo.sh              # fefo.cpp + teste_fefo.cpp
+bash compile_hash.sh              # fefo.cpp + tabela_hash.cpp + teste_hash.cpp
+bash compile_integrado.sh         # demonstração do fluxo integrado (main_integrado_u2.cpp)
+bash compile.sh                   # estruturas da Unidade 1 (main.cpp); depois ./hemoflow_structures
 ```
+Por exemplo, `compile_busca_ordenacao.sh` executa `g++ -Wall -Wextra -std=c++11 busca_ordenacao.cpp teste_busca_ordenacao.cpp -o teste_busca_ordenacao && ./teste_busca_ordenacao`.
 
-Java: a execução direcionada desta revisão executou 20 testes sem falhas nem erros, incluindo um cenário integrado de hemácias que consulta grupos do índice hash, rejeita uma bolsa ABO/Rh incompatível com validade mais curta, escolhe por FEFO a bolsa compatível de outro grupo sanguíneo e confirma a rota calculada:
+Java: a suíte completa tem 119 testes, todos passando (0 falhas, 0 erros), executada com JDK 21:
 ```bash
-mvnw.cmd -Dtest=AlgoritmosU2Test,RedeServiceTest,EstoqueServiceTest test
+./mvnw -B test
 ```
-Esta não foi uma execução da suíte Maven completa. Os testes de integração também cobrem alocação persistida, status da requisição/bolsa, validade e cálculo da rota. Os testes de busca cobrem elementos encontrados/não encontrados, vetor vazio, elemento único e repetidos. Os quatro métodos de ordenação são verificados com entradas variadas, incluindo vazia, unitária, já ordenada, inversamente ordenada, valores negativos e duplicados. Na busca binária, a entrada precisa estar previamente ordenada; quando há repetidos, qualquer índice que contenha a chave é um resultado válido.
+No Windows, a alternativa é `mvnw.cmd -B test`.
+
+A execução direcionada abaixo é um subconjunto de 20 desses 119 testes (`AlgoritmosU2Test` 7, `RedeServiceTest` 8, `EstoqueServiceTest` 5). Ela inclui um cenário integrado de hemácias que consulta grupos do índice hash, rejeita uma bolsa ABO/Rh incompatível com validade mais curta, escolhe por FEFO a bolsa compatível de outro grupo sanguíneo e confirma a rota calculada:
+```bash
+./mvnw -Dtest=AlgoritmosU2Test,RedeServiceTest,EstoqueServiceTest test
+```
+Os testes de integração também cobrem alocação persistida, status da requisição/bolsa, validade e cálculo da rota. Os testes de busca cobrem elementos encontrados/não encontrados, vetor vazio, elemento único e repetidos. Os quatro métodos de ordenação são verificados com entradas variadas, incluindo vazia, unitária, já ordenada, inversamente ordenada, valores negativos e duplicados. Na busca binária, a entrada precisa estar previamente ordenada; quando há repetidos, qualquer índice que contenha a chave é um resultado válido.
