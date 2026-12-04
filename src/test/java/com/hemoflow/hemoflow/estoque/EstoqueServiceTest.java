@@ -202,6 +202,86 @@ class EstoqueServiceTest {
     }
 
     @Test
+    @DisplayName("Ignora candidata FEFO sem rota e continua até cumprir exatamente a quantidade")
+    void processarPedidoDevePularBolsaSemRotaEAlocarSomenteQuantidadePedida() {
+        NoRede origemSemRota = criarNo("PROCESSADOR-SEM-ROTA");
+        NoRede origemComRota = criarNo("PROCESSADOR-COM-ROTA");
+        Hospital hospital = criarHospital("PROCESSADOR-ROTA-ALTERNATIVA");
+        redeService.criarLigacao(origemComRota.getId(), hospital.getLocalizacao().getId(), 9);
+
+        LocalDate hoje = LocalDate.now();
+        Bolsa semRotaMaisFefo = bolsaRepository.save(new Bolsa(
+                TipoSanguineo.A_POS, Hemocomponente.HEMACIAS, hoje.minusDays(1), hoje.plusDays(1),
+                "PROCESSADOR-SEM-ROTA-FEFO", origemSemRota));
+        Bolsa primeiraRoteavel = bolsaRepository.save(new Bolsa(
+                TipoSanguineo.A_NEG, Hemocomponente.HEMACIAS, hoje.minusDays(1), hoje.plusDays(2),
+                "PROCESSADOR-ROTA-FEFO-1", origemComRota));
+        Bolsa segundaRoteavel = bolsaRepository.save(new Bolsa(
+                TipoSanguineo.O_NEG, Hemocomponente.HEMACIAS, hoje.minusDays(1), hoje.plusDays(3),
+                "PROCESSADOR-ROTA-FEFO-2", origemComRota));
+        Bolsa terceiraRoteavelMesmoGrupo = bolsaRepository.save(new Bolsa(
+                TipoSanguineo.A_POS, Hemocomponente.HEMACIAS, hoje.minusDays(1), hoje.plusDays(4),
+                "PROCESSADOR-ROTA-FEFO-3", origemComRota));
+        Bolsa excedente = bolsaRepository.save(new Bolsa(
+                TipoSanguineo.A_POS, Hemocomponente.HEMACIAS, hoje.minusDays(1), hoje.plusDays(5),
+                "PROCESSADOR-ROTA-EXCEDENTE", origemComRota));
+        indiceEstoque.registrar(semRotaMaisFefo);
+        indiceEstoque.registrar(primeiraRoteavel);
+        indiceEstoque.registrar(segundaRoteavel);
+        indiceEstoque.registrar(terceiraRoteavelMesmoGrupo);
+        indiceEstoque.registrar(excedente);
+        Requisicao requisicao = criarRequisicao(hospital, TipoSanguineo.A_POS, Hemocomponente.HEMACIAS, 3);
+
+        var resultado = processadorPedidoService.processarPedido(requisicao.getId());
+
+        assertEquals(List.of(
+                        primeiraRoteavel.getId(),
+                        segundaRoteavel.getId(),
+                        terceiraRoteavelMesmoGrupo.getId()),
+                resultado.bolsas().stream().map(Bolsa::getId).toList());
+        assertEquals(StatusBolsa.DISPONIVEL, semRotaMaisFefo.getStatus());
+        assertEquals(StatusBolsa.ALOCADA, primeiraRoteavel.getStatus());
+        assertEquals(StatusBolsa.ALOCADA, segundaRoteavel.getStatus());
+        assertEquals(StatusBolsa.ALOCADA, terceiraRoteavelMesmoGrupo.getStatus(),
+                "deve encontrar uma bolsa roteável posterior no mesmo grupo FEFO");
+        assertEquals(StatusBolsa.DISPONIVEL, excedente.getStatus(),
+                "não deve alocar mais bolsas do que a quantidade solicitada");
+        assertEquals(StatusRequisicao.ALOCADA, resultado.requisicao().getStatus());
+    }
+
+    @Test
+    @DisplayName("Insuficiência de rotas não aloca parcialmente nem remove bolsas do índice")
+    void processarPedidoInsuficienteDevePreservarEstoqueSemAlocacaoParcial() {
+        NoRede origemSemRota = criarNo("PROCESSADOR-PARCIAL-SEM-ROTA");
+        NoRede origemComRota = criarNo("PROCESSADOR-PARCIAL-COM-ROTA");
+        Hospital hospital = criarHospital("PROCESSADOR-PARCIAL-HOSPITAL");
+        redeService.criarLigacao(origemComRota.getId(), hospital.getLocalizacao().getId(), 6);
+
+        int aPosAntes = indiceEstoque.quantidade(TipoSanguineo.A_POS, Hemocomponente.HEMACIAS);
+        int oNegAntes = indiceEstoque.quantidade(TipoSanguineo.O_NEG, Hemocomponente.HEMACIAS);
+        LocalDate hoje = LocalDate.now();
+        Bolsa semRota = bolsaRepository.save(new Bolsa(
+                TipoSanguineo.A_POS, Hemocomponente.HEMACIAS, hoje.minusDays(1), hoje.plusDays(1),
+                "PROCESSADOR-PARCIAL-SEM-ROTA", origemSemRota));
+        Bolsa roteavel = bolsaRepository.save(new Bolsa(
+                TipoSanguineo.O_NEG, Hemocomponente.HEMACIAS, hoje.minusDays(1), hoje.plusDays(2),
+                "PROCESSADOR-PARCIAL-ROTEAVEL", origemComRota));
+        indiceEstoque.registrar(semRota);
+        indiceEstoque.registrar(roteavel);
+        Requisicao requisicao = criarRequisicao(hospital, TipoSanguineo.A_POS, Hemocomponente.HEMACIAS, 2);
+
+        assertThrows(RegraNegocioException.class,
+                () -> processadorPedidoService.processarPedido(requisicao.getId()));
+
+        assertEquals(StatusRequisicao.AGUARDANDO_ESTOQUE, requisicaoRepository.findById(requisicao.getId())
+                .orElseThrow().getStatus());
+        assertEquals(StatusBolsa.DISPONIVEL, semRota.getStatus());
+        assertEquals(StatusBolsa.DISPONIVEL, roteavel.getStatus());
+        assertEquals(aPosAntes + 1, indiceEstoque.quantidade(TipoSanguineo.A_POS, Hemocomponente.HEMACIAS));
+        assertEquals(oNegAntes + 1, indiceEstoque.quantidade(TipoSanguineo.O_NEG, Hemocomponente.HEMACIAS));
+    }
+
+    @Test
     @DisplayName("Marca requisição como AGUARDANDO_ESTOQUE quando não há bolsas suficientes")
     void alocarDeveMarcarAguardandoEstoqueQuandoNaoHaBolsasSuficientes() {
         Hospital hospital = criarHospital("TESTE-HOSP-VAZIO");

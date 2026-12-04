@@ -12,7 +12,9 @@
 | **Requisições** hospitalares | Fila (FIFO) | `FilaSimples<Requisicao>` | `c_structures/fila.cpp` | Quem pediu primeiro deve ser atendido primeiro. Enfileirar e desenfileirar são O(1). |
 | **Histórico de operações** | Pilha (LIFO) | `PilhaSimples<String>` | `c_structures/pilha.cpp` | A operação mais recente é a primeira a ser consultada ou descartada. |
 
-Fora desta entrega (Unidade 2): FEFO (fila de prioridade), compatibilidade ABO/Rh, tabela hash e roteamento em grafo pelo vizinho mais próximo.
+Fora desta entrega (Unidade 2): FEFO por lista encadeada com inserção ordenada, compatibilidade ABO/Rh, tabela hash e roteamento em grafo pelo vizinho mais próximo.
+
+**Escopo de árvores:** o enunciado do Projeto Integrador para a Unidade 1 especifica lista, fila e, se aplicável, pilha para o domínio Rota Vital. Árvores binárias e ABB aparecem no conteúdo da AV1 da disciplina, mas não estão listadas como estruturas obrigatórias desta entrega do PI.
 
 ---
 
@@ -87,4 +89,5 @@ O fluxo persistido (JPA) continua em `EstoqueService`. Na Unidade 2, `EstoqueSer
 
 - `EstruturasTest`: comportamento de cada estrutura isoladamente.
 - `EstruturasEstoqueServiceTest`: estoque, requisições e histórico com `Bolsa` e `Requisicao` reais do domínio.
-- `c_structures/main.cpp`: mesmos cenários nas versões C/C++ (`compile.sh`).
+- `c_structures/teste_estruturas_u1.cpp`: asserts de FIFO/LIFO, inserção/remoção e estado vazio nas estruturas C/C++.
+- `c_structures/main.cpp`: demonstração interativa simples; compile com `compile.sh`.

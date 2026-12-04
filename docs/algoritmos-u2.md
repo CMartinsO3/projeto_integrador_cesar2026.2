@@ -52,7 +52,7 @@ Como a escolha é local e gulosa, o resultado não garante o menor custo total: 
 
 ## Integração realizada nesta revisão
 
-1. `IndiceEstoque.candidatasCompativeis` consulta os grupos da tabela hash para cada tipo doador compatível com o receptor. Cada grupo entrega seus itens pela fila FEFO; as listas são reunidas e ordenadas globalmente por validade crescente, sem retirar bolsas antes da confirmação da transação.
+1. `IndiceEstoque.candidatasCompativeis` consulta na tabela hash os grupos dos tipos doadores compatíveis. Cada grupo descarta itens vencidos e entrega as bolsas pela fila FEFO. A reunião global cria uma `FilaFEFO` temporária e chama `adicionarTodas`, que insere cada bolsa manualmente por `ListaEncadeada.inserirOrdenado`; não usa `List.sort()`. A ordem é validade crescente, menor ID no empate e ordem de chegada se validade e ID também empatarem. As bolsas permanecem no índice até o commit.
 2. `EstoqueService.alocar` agora usa o índice hash + FEFO, aplica a matriz ABO/Rh para hemácias e seleciona apenas bolsas que tenham rota encontrada entre a localização atual e o hospital solicitante. Depois de salvar as bolsas como `ALOCADA`, a retirada do índice acontece após o commit.
 3. `RedeService.calcularRotaVizinhoMaisProximo` monta o grafo com `NoRede` e `Ligacao` persistidos e aplica o algoritmo guloso do vizinho mais próximo, escolhendo o menor tempo entre os vizinhos não visitados a partir da origem do pedido. A distância em linha reta de cada ligação é calculada em quilômetros pela fórmula de Haversine a partir das coordenadas de origem e destino. A API `GET /api/v1/topologia` informa o tempo e a distância das ligações; `GET /api/v1/rotas/vizinho-mais-proximo?origemId=1&destinoId=2` informa o tempo e a distância total do percurso encontrado. A tela `/rotas` consome esses endpoints e exibe a sequência de pontos e as métricas no mapa.
 4. As ligações do banco são tratadas como direcionadas: o algoritmo só percorre o sentido origem → destino cadastrado. Para permitir retorno, cadastre também a ligação inversa.
@@ -62,7 +62,7 @@ Como a escolha é local e gulosa, o resultado não garante o menor custo total: 
 
 ## Tabela consolidada de complexidade por classe
 
-Notação: `n` é a quantidade de elementos; `V` e `E` são vértices e arestas do grafo; `d(v)` é o grau de saída do vértice; `k` é a quantidade de bolsas candidatas; `r` é a quantidade pedida; `m` é a capacidade de buckets; `L` é o comprimento da chave. O espaço indicado é auxiliar, exceto quando explicitamente descrito como armazenamento da própria estrutura. Custos de leitura/gravação no banco, rede e inicialização da JVM não são incluídos. Hashes têm tempo esperado O(1), salvo indicação do pior caso.
+Notação: `n` é a quantidade de elementos; `V` e `E` são vértices e arestas do grafo; `d(v)` é o grau de saída do vértice; `k` é a quantidade de bolsas candidatas; `r` é a quantidade pedida; `m` é a capacidade de buckets; `L` é o comprimento da chave; `c` é o tamanho da cadeia hash percorrida; `g` é o número de grupos hash. O espaço indicado é auxiliar, exceto quando explicitamente descrito como armazenamento da própria estrutura. Custos de leitura/gravação no banco, rede e inicialização da JVM não são incluídos.
 
 | Pacote / classe | Operações relevantes | Tempo | Espaço |
 |---|---|---|---|
@@ -71,12 +71,12 @@ Notação: `n` é a quantidade de elementos; `V` e `E` são vértices e arestas 
 | `estruturas.ListaEncadeada` | Inserir início / remover início; inserir fim / ordenado; buscar / remover por valor ou condição; copiar para lista | O(1) nas operações de início; O(n) nas demais | Armazenamento O(n); auxiliar O(1), exceto cópia O(n) |
 | `estruturas.FilaSimples` | Enfileirar, desenfileirar, espiar; `toString` | O(1) por operação principal; `toString` O(n) | Armazenamento O(n); auxiliar O(1) |
 | `estruturas.PilhaSimples` | Empilhar, desempilhar, espiar; `toString` | O(1) por operação principal; `toString` O(n) | Armazenamento O(n); auxiliar O(1) |
-| `estruturas.TabelaHash` | Inserir, buscar, consultar, remover; listar chaves / limpar / maior cadeia | Hash O(L); operações O(L+1) esperado e O(L+n) no pior caso; listar chaves e maior cadeia O(m+n); limpar O(m) | O(m+n), buckets mais entradas encadeadas |
+| `estruturas.TabelaHash` | Inserir, buscar, consultar, remover; listar chaves / limpar / maior cadeia | Calcular hash O(L); operação de chave O(L+c) para cadeia de tamanho c, esperado O(L+1) e pior O(L+g); listar chaves e maior cadeia O(m+g); limpar O(m) | O(m+g), buckets mais entradas encadeadas |
 | `estoque.CompatibilidadeAboRh` | Uma leitura da matriz 8×8 | O(1) | O(1) fixo (64 células) |
 | `estoque.FilaFEFO` | Inserir em ordem; retirar próxima; remover por ID; listar válidas; descartar vencidas | Inserção O(n); próxima O(1) se nada venceu, ou O(q) para q vencidas descartadas; remover ID O(n); listar O(n) | Armazenamento O(n); listagem O(n); demais auxiliar O(1) |
-| `estoque.IndiceEstoque` | Registrar/retirar; consultar candidatos; descartar vencidas; reconstruir | Hash O(1) esperado por grupo; compatibilidade ABO/Rh verifica 8 tipos (constante), reúne k bolsas e ordena em O(k log k); tipo exato O(k); descartar O(n); reconstruir O(n²) no pior caso se as inserções FEFO se concentrarem num único grupo | O(n) bolsas/grupos; candidatos O(k) |
+| `estoque.IndiceEstoque` | Registrar/retirar; consultar candidatos; descartar vencidas; reconstruir | Hash O(L+c) por grupo; registrar bolsa acrescenta inserção FEFO O(n_grupo); retirar bolsa por ID percorre O(n_grupo); compatibilidade consulta no máximo 8 tipos; reunir k candidatas globalmente O(k²) no pior caso; tipo exato O(n_grupo); descartar vencidas O(n); reconstruir O(N²) no pior caso | O(n) bolsas/grupos; reunião global O(k) |
 | `estoque.IndiceEstoqueCarga` | Consultar N bolsas disponíveis e reconstruir o índice | O(N²) no pior caso pela inserção ordenada repetida numa fila FEFO do mesmo grupo; grupos distribuídos reduzem o percurso por grupo | O(N) para índice e filas |
-| `estoque.ProcessadorPedidoService` | Buscar pedido, consultar hash, filtrar compatibilidade/FEFO, calcular rotas e alocar até r bolsas | Para k candidatas e até k tentativas de rota: O(k log k + k(V+E)) esperado; o trecho de vizinhos examinado por rota é O(V+E). Custos de banco ficam fora | O(k+V+E+rV) incluindo candidatas, grafo temporário e até r caminhos retornados |
+| `estoque.ProcessadorPedidoService` | Buscar pedido, consultar hash, filtrar compatibilidade/FEFO, calcular rotas e alocar até r bolsas | Até k rotas: O(k² + k(V+E)) esperado, incluindo o merge FEFO por inserção ordenada e uma execução do roteador por candidata; interrompe ao obter r rotas válidas. Custos de banco ficam fora | O(k+V+E+rV), incluindo candidatas, grafo temporário e até r caminhos retornados |
 | `estoque.EstoqueService` | CRUD e delegação do fluxo de alocação | Operações simples dependem de uma operação JPA; `alocar` tem a complexidade de `ProcessadorPedidoService` | O(k+V+E+rV) durante alocação, conforme acima; chamadas simples O(1) auxiliar |
 | `estoque.EstruturasEstoqueService` | Operações de lista, fila e pilha em memória | Registrar/remover/consultar bolsa O(n); enfileirar/atender requisição O(1); empilhar/retirar histórico O(1); consultar lista completa O(n) | Armazenamento O(n); cópias de consulta O(n) |
 | `estoque.Bolsa` | Registro simples de ID e validade para estruturas didáticas | O(1) por construção/acesso | O(1) por instância |
@@ -86,7 +86,9 @@ Notação: `n` é a quantidade de elementos; `V` e `E` são vértices e arestas 
 | `grafo.Grafo` | Adicionar nó/aresta; copiar vizinhos; montar cópia do grafo e rotear | Adicionar nó/aresta O(1) esperado; `getVizinhos` O(d(v)) pela cópia; montar/rotear O(V+E), incluindo conversão do grafo e vizinho mais próximo | Estrutura O(V+E); cópia temporária de roteamento O(V+E) |
 | `rede.RedeService` | Carregar nós/ligações persistidos, montar grafo, calcular rota e distância | O(V+E) por rota calculada, além do acesso ao banco; cálculo da distância é O(1) por aresta percorrida no caminho | O(V+E) para o grafo e mapas temporários |
 
-O custo `O(k log k + k(V+E))` do processador é um limite superior: ele pode interromper o cálculo das rotas quando já reuniu `r` bolsas válidas. A etapa FEFO ordena as candidatas antes de testar as rotas, para preservar a seleção por validade. Como o roteador é guloso, “rota encontrada” não significa que seja o menor custo global.
+O custo `O(k² + k(V+E))` do processador é um limite superior: no pior caso cada uma das k inserções FEFO percorre a lista já reunida, e pode calcular uma rota para cada candidata antes de obter r bolsas roteáveis. A etapa FEFO precede os testes de rota para que uma candidata posterior só seja alocada depois das anteriores que também têm rota. Uma falha de rota não remove nem aloca a bolsa; o processador continua procurando. Se não reunir toda a quantidade, não há alocação parcial e a requisição fica `AGUARDANDO_ESTOQUE`. Como o roteador é guloso, “rota encontrada” não significa que seja o menor custo global.
+
+O espelho C++ da sequência integrada está em `c_structures/main_integrado_u2.cpp`: consulta cada grupo hash compatível, remove vencidas, reúne candidatas chamando `fefo_inserir_ordenado`, calcula as rotas e, somente se a quantidade estiver completa, remove do índice os IDs escolhidos com `indice_retirar`. Essa remoção por ID é necessária para que uma bolsa FEFO sem rota não impeça selecionar uma bolsa roteável posterior do mesmo grupo.
 
 ## Execução dos testes
 
@@ -95,15 +97,29 @@ C++:
 g++ -std=c++17 c_structures/busca_ordenacao.cpp c_structures/teste_busca_ordenacao.cpp -o teste_busca
 ./teste_busca
 
-g++ -std=c++17 c_structures/roteador_vizinho.cpp c_structures/teste_roteador.cpp -o teste_rota
-./teste_rota
+g++ -std=c++17 c_structures/fefo.cpp c_structures/teste_fefo.cpp -o teste_fefo
+./teste_fefo
 
 g++ -std=c++17 c_structures/fefo.cpp c_structures/tabela_hash.cpp c_structures/compat_abo_rh.cpp c_structures/teste_hash.cpp -o teste_hash
 ./teste_hash
+
+g++ -std=c++17 c_structures/compat_abo_rh.cpp c_structures/teste_compat.cpp -o teste_compat
+./teste_compat
+
+g++ -std=c++17 c_structures/roteador_vizinho.cpp c_structures/teste_roteador.cpp -o teste_rota
+./teste_rota
+
+g++ -std=c++17 c_structures/fefo.cpp c_structures/tabela_hash.cpp c_structures/compat_abo_rh.cpp c_structures/roteador_vizinho.cpp c_structures/main_integrado_u2.cpp -o teste_integrado_u2
+./teste_integrado_u2
+
+g++ -std=c++17 c_structures/lista.cpp c_structures/fila.cpp c_structures/pilha.cpp c_structures/teste_estruturas_u1.cpp -o teste_estruturas_u1
+./teste_estruturas_u1
 ```
 
-Java: a execução direcionada desta revisão executou 20 testes sem falhas nem erros, incluindo um cenário integrado de hemácias que consulta grupos do índice hash, rejeita uma bolsa ABO/Rh incompatível com validade mais curta, escolhe por FEFO a bolsa compatível de outro grupo sanguíneo e confirma a rota calculada:
+Java: execute a suíte completa, que contém testes unitários e de integração para as duas unidades:
 ```bash
-mvnw.cmd -Dtest=AlgoritmosU2Test,RedeServiceTest,EstoqueServiceTest test
+mvnw.cmd -B test
 ```
-Esta não foi uma execução da suíte Maven completa. Os testes de integração também cobrem alocação persistida, status da requisição/bolsa, validade e cálculo da rota. Os testes de busca cobrem elementos encontrados/não encontrados, vetor vazio, elemento único e repetidos. Os quatro métodos de ordenação são verificados com entradas variadas, incluindo vazia, unitária, já ordenada, inversamente ordenada, valores negativos e duplicados. Na busca binária, a entrada precisa estar previamente ordenada; quando há repetidos, qualquer índice que contenha a chave é um resultado válido.
+Os testes de integração cobrem compatibilidade, FEFO, rota encontrada/ausente, busca de próxima candidata, quantidade exata, ausência de alocação parcial e atualização de estado. Os testes de busca cobrem itens encontrados/não encontrados, vetor vazio, elemento único e repetidos. Os quatro métodos de ordenação são verificados com entradas variadas. Na busca binária, a entrada precisa estar previamente ordenada; quando há repetidos, qualquer índice que contenha a chave é um resultado válido. Para as estruturas U1, `teste_estruturas_u1.cpp` verifica estados vazios, FIFO/LIFO, ponteiros de cabeça/frente/cauda/topo e liberação das estruturas.
+
+**Validação executada nesta revisão:** os executáveis C++ de busca/ordenação, FEFO, hash, compatibilidade, roteamento, integração U2 e estruturas U1 foram compilados com `-Wall -Wextra -std=c++17` e executados sem falhas; a demonstração `main.cpp` também compilou e executou. `mvnw.cmd -B -DskipTests compile` concluiu com sucesso. A suíte completa Maven executou 122 testes, todos aprovados, usando Java 25 com `JAVA_TOOL_OPTIONS=-Dnet.bytebuddy.experimental=true`. Sem essa propriedade, cinco testes Mockito falham antes de executar porque a versão do Byte Buddy (1.14.16) declara suporte até Java 23; o `pom.xml` configura o projeto para Java 17. A propriedade foi usada somente no processo de teste, sem alteração de dependências.

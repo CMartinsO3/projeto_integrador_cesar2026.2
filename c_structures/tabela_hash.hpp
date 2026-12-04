@@ -77,6 +77,10 @@ int indice_registrar(TabelaHash* t, int tipo, int hemocomponente, int bolsa_id, 
  * Retorna o id da bolsa, ou -1 se não houver. */
 int indice_proxima(TabelaHash* t, int tipo, int hemocomponente, int hoje);
 
+/* Retira uma bolsa pelo id dentro do grupo. Remove o grupo se ficar vazio.
+ * Retorna 1 se removeu, 0 se a chave ou o id não existirem. */
+int indice_retirar(TabelaHash* t, int tipo, int hemocomponente, int bolsa_id);
+
 /* Quantidade de bolsas guardadas no grupo (0 se não existir). */
 size_t indice_quantidade(const TabelaHash* t, int tipo, int hemocomponente);
 

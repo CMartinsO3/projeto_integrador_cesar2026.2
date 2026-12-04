@@ -65,6 +65,14 @@ int main() {
     confere(indice_proxima(&t, 7, 1, 20261201) == -1, "so tinha bolsa vencida -> -1");
     confere(t.grupos == 0, "tabela vazia");
 
+    indice_registrar(&t, 0, 0, 11, 20261015, HOJE);
+    indice_registrar(&t, 0, 0, 12, 20261020, HOJE);
+    confere(indice_retirar(&t, 0, 0, 12) == 1, "retira bolsa especifica fora da cabeca FEFO");
+    confere(indice_retirar(&t, 0, 0, 99) == 0, "retirada de id inexistente");
+    confere(indice_quantidade(&t, 0, 0) == 1, "bolsa nao selecionada permanece no grupo");
+    confere(indice_proxima(&t, 0, 0, HOJE) == 11, "a cabeca restante continua disponivel");
+    confere(t.grupos == 0, "grupo especifico some quando fica vazio");
+
     printf("--- 5. Todas as 32 chaves: nenhuma se perde, fator de carga e cadeias ---\n");
     char chaves[HASH_TIPOS * HASH_HEMOCOMPONENTES][HASH_CHAVE_MAX];
     int n = 0;
