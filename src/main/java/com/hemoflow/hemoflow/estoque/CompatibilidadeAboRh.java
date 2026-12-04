@@ -46,6 +46,11 @@ public final class CompatibilidadeAboRh {
     /**
      * Indica se uma bolsa do tipo {@code doador} pode ser dada a um paciente
      * do tipo {@code receptorSolicitado}. Retorna {@code false} se algum for nulo.
+     *
+     * <p>Equivalente a {@code compat_compativel} em
+     * {@code c_structures/compat_abo_rh.cpp}: lá o caso inválido é índice fora
+     * de 0..7 (devolve 0); aqui é {@code null}. Tempo O(1): duas comparações
+     * com {@code null} e uma leitura {@code MATRIZ[i][j]}, sem laço.</p>
      */
     public static boolean compativel(TipoSanguineo doador, TipoSanguineo receptorSolicitado) {
         if (doador == null || receptorSolicitado == null) {
