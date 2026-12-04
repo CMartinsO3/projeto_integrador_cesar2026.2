@@ -1,5 +1,6 @@
 import { apiRequest } from "./api-client.js";
 import { toast, formatNumber, formatTemperature } from "./ui.js";
+import { renderHistograma, renderBoxplot, renderSerie } from "./charts.js";
 
 function textCell(row, value) {
   const cell = document.createElement("td");
@@ -55,6 +56,17 @@ async function loadEstatisticas() {
       ["Coeficiente de variação",q.coeficienteVariacaoPercent == null ? "—" : `${formatNumber(q.coeficienteVariacaoPercent,{maximumFractionDigits:1})}%`],
       ["IC 95% da média",`${formatNumber(q.icInferior95,{maximumFractionDigits:2})} a ${formatNumber(q.icSuperior95,{maximumFractionDigits:2})}`]
     ]);
+
+    renderHistograma(document.getElementById("histograma"), demanda.histograma);
+    renderBoxplot(document.getElementById("boxplot"), q);
+    renderSerie(document.getElementById("serieDiaria"), demanda.serieDiaria, demanda.tendencia);
+    const tendenciaResumo = document.getElementById("tendenciaResumo");
+    if (tendenciaResumo) {
+      const t = demanda.tendencia;
+      tendenciaResumo.textContent = t
+        ? `Tendência: ${formatNumber(t.inclinacaoUnidadesPorDia,{maximumFractionDigits:2})} unidade(s)/dia (R² = ${formatNumber(t.r2,{maximumFractionDigits:2})}); previsão do próximo dia: ${formatNumber(t.previsaoProximoDia,{maximumFractionDigits:1})} unidades.`
+        : "Dados insuficientes para a reta de tendência (mínimo de 3 dias com variação).";
+    }
 
     const descarteBody = document.getElementById("descarteRows");
     const descarteResumo = document.getElementById("descarteResumo");
