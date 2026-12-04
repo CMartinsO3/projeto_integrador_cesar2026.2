@@ -21,6 +21,15 @@ import java.util.function.Predicate;
  *   <li>Busca — O(n)</li>
  * </ul>
  *
+ * <p>Versão C/C++ equivalente: {@code c_structures/lista.cpp}
+ * ({@code lista_inserir_inicio}, {@code lista_inserir_fim},
+ * {@code lista_remover_inicio}, {@code lista_contem}); {@link #inserirOrdenado}
+ * corresponde ao laço de {@code fefo_inserir_ordenado} em
+ * {@code c_structures/fefo.cpp}. Diferenças: o nó C guarda um {@code int} e é
+ * alocado com {@code malloc}/liberado com {@code free}; aqui o nó é genérico
+ * ({@code T}), criado com {@code new} e recolhido pelo coletor de lixo. Lista
+ * vazia devolve -1 no C e lança {@link IllegalStateException} aqui.</p>
+ *
  * @param <T> tipo do elemento armazenado
  */
 public class ListaEncadeada<T> {
@@ -56,6 +65,8 @@ public class ListaEncadeada<T> {
 
     /**
      * Insere um elemento no início da lista — O(1).
+     * Equivalente a {@code lista_inserir_inicio}: duas atribuições de
+     * referência ({@code novo.proximo = cabeca; cabeca = novo}), sem laço.
      *
      * @param dado elemento a inserir
      */
@@ -68,6 +79,8 @@ public class ListaEncadeada<T> {
 
     /**
      * Insere um elemento no fim da lista — O(n).
+     * Equivalente a {@code lista_inserir_fim}: sem ponteiro de cauda, o
+     * {@code while} precisa andar da cabeça até o último nó (n - 1 passos).
      *
      * @param dado elemento a inserir
      */
@@ -92,6 +105,11 @@ public class ListaEncadeada<T> {
      * <p>Percorre a lista até achar o primeiro nó que deve vir DEPOIS do novo
      * e religa os ponteiros. Em empate, o novo elemento entra depois dos
      * equivalentes que já estavam na lista (ordem de chegada preservada).</p>
+     *
+     * <p>Equivalente ao laço de {@code fefo_inserir_ordenado} (C++). Lá um
+     * {@code NoFefo** p} trata cabeça e meio do mesmo jeito; aqui a cabeça é um
+     * caso especial e o restante usa a referência {@code anterior}. O(n): no
+     * pior caso (elemento maior que todos) o {@code while} percorre os n nós.</p>
      *
      * @param dado       elemento a inserir
      * @param comparador define a ordem; a lista deve ter sido montada só com este método
@@ -118,6 +136,8 @@ public class ListaEncadeada<T> {
 
     /**
      * Remove a primeira ocorrência do elemento com o dado igual a {@code dado} — O(n).
+     * O(n) porque o {@code while} procura o antecessor do nó a remover; no pior
+     * caso (ausente ou no fim) visita todos. Sem equivalente em {@code lista.cpp}.
      *
      * @param dado valor a remover
      * @return {@code true} se o elemento foi encontrado e removido; {@code false} caso contrário
@@ -147,6 +167,8 @@ public class ListaEncadeada<T> {
 
     /**
      * Remove o primeiro elemento que satisfaz a condição — O(n).
+     * Mesmo percurso de {@link #remover(Object)}, testando a condição em vez de
+     * {@code equals}. Usado por {@code FilaFEFO.removerPorId}.
      *
      * @param condicao critério de busca (ex.: mesmo id)
      * @return {@code true} se algum elemento foi removido
@@ -174,6 +196,8 @@ public class ListaEncadeada<T> {
 
     /**
      * Remove e retorna o primeiro elemento da lista — O(1).
+     * Equivalente a {@code lista_remover_inicio}: só avança a cabeça, sem laço;
+     * o C usa {@code free} no nó removido e devolve -1 se a lista estiver vazia.
      *
      * @return o primeiro elemento
      * @throws IllegalStateException se a lista estiver vazia
@@ -194,6 +218,8 @@ public class ListaEncadeada<T> {
 
     /**
      * Verifica se o elemento existe na lista — O(n).
+     * Equivalente a {@code lista_contem}: o {@code while} compara nó a nó até
+     * achar ou chegar ao fim (C compara {@code int} com {@code ==}; aqui {@code equals}).
      *
      * @param dado valor a buscar
      * @return {@code true} se encontrado
@@ -211,6 +237,8 @@ public class ListaEncadeada<T> {
 
     /**
      * Retorna o elemento na posição {@code indice} (base 0) — O(n).
+     * O {@code for} anda {@code indice} nós a partir da cabeça; {@code obter(0)}
+     * é O(1). Sem equivalente em {@code lista.cpp}.
      *
      * @param indice posição desejada
      * @return elemento na posição
@@ -227,18 +255,19 @@ public class ListaEncadeada<T> {
         return atual.dado;
     }
 
-    /** @return número de elementos na lista */
+    /** O(1): lê o contador, como {@code l->tamanho} no C. @return número de elementos na lista */
     public int tamanho() {
         return tamanho;
     }
 
-    /** @return {@code true} se a lista não contiver elementos */
+    /** O(1). @return {@code true} se a lista não contiver elementos */
     public boolean estaVazia() {
         return tamanho == 0;
     }
 
     /**
      * Converte a lista encadeada em uma {@link List} Java (para interoperabilidade).
+     * O(n) de tempo e espaço: o {@code while} copia cada nó uma vez.
      *
      * @return nova lista com os elementos na mesma ordem
      */
