@@ -1,3 +1,16 @@
+/*
+ * tabela_hash.cpp — tabela hash com encadeamento + índice de estoque (Unidade 2).
+ * Equivalente Java: com.hemoflow.hemoflow.estruturas.TabelaHash (hash, posicao,
+ *   inserir, buscar, remover) e com.hemoflow.hemoflow.estoque.IndiceEstoque
+ *   (registrar/proxima ~ indice_registrar/indice_proxima).
+ * Tempo: hash_funcao O(L) (um passo por caractere da chave); buscar/inserir/remover
+ *   O(L + k), k = tamanho da cadeia do bucket percorrida pelo for/while — O(1) em
+ *   média (32 chaves em 67 buckets, maior cadeia 2), O(n) se todas colidirem.
+ *   hash_liberar/hash_maior_cadeia O(m + n) (varrem os 67 buckets e as cadeias).
+ *   Espaço: O(m + n) — m = HASH_TAM buckets fixos + um Grupo por chave.
+ * C++ x Java: cada Grupo é malloc/free e a chave é char[] copiada com strcpy;
+ *   em Java a Entrada é um objeto (GC) e a chave é String comparada com equals.
+ */
 #include "tabela_hash.hpp"
 #include <stdint.h>
 #include <stdio.h>

@@ -1,3 +1,16 @@
+/*
+ * roteador_vizinho.cpp — rota pelo algoritmo guloso do vizinho mais próximo (Unidade 2).
+ * Equivalente Java: com.hemoflow.hemoflow.algoritmos.RoteadorVizinhoMaisProximo.calcular.
+ * Tempo: O(V + E) esperado — o for inicial monta 'indices' em O(V); o while
+ *   executa no máximo V passos, pois cada passo vai para um nó ainda fora de
+ *   'visitados'; em cada passo o for examina só adj[indiceAtual], e a soma dessas
+ *   listas é <= E. Consultas em unordered_map/set são O(1) esperado.
+ *   Espaço auxiliar: O(V) (indices, visitados e a rota).
+ * Limite: escolhe a menor aresta a partir do nó ATUAL, sem olhar o destino; a rota
+ *   pode não ser a ótima ou terminar com encontrado=false (sem retrocesso).
+ * C++ x Java: grafo em vector de adjacência + mapa nome->índice e laço for explícito;
+ *   em Java é Map<String, List<Aresta>> e a escolha usa stream().filter().min().
+ */
 #include "roteador_vizinho.hpp"
 #include <limits>
 #include <unordered_map>

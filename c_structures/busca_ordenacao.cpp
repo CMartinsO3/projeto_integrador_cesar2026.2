@@ -1,3 +1,17 @@
+/*
+ * busca_ordenacao.cpp — buscas sequencial/binária e Bubble, Selection, Insertion
+ * e Merge Sort sobre vetor de int (Unidade 2).
+ * Equivalente Java: com.hemoflow.hemoflow.algoritmos.BuscaOrdenacao
+ *   (sequencial, binaria, bubble, selection, insertion, merge).
+ * Tempo: sequencial O(n) (um for de 0 a n-1); binaria O(log n) (o while corta o
+ *   intervalo pela metade); bubble O(n²), O(n) se ordenado (flag 'trocou' sai na 1ª
+ *   passagem); selection O(n²) sempre (o for interno varre todo o resto); insertion
+ *   O(n²), O(n) se ordenado (o while interno não desloca); merge O(n log n) (log n
+ *   níveis de merge_rec, cada nível intercala n elementos). Espaço: O(1), exceto
+ *   merge: O(n) nos vectors esquerda/direita + O(log n) de recursão.
+ * C++ x Java: recebe ponteiro int* + n sem checagem de limites; Java recebe int[]
+ *   (length embutido, índice verificado em execução) e usa Arrays.copyOfRange.
+ */
 #include "busca_ordenacao.hpp"
 #include <vector>
 

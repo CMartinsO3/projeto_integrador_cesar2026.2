@@ -1,3 +1,14 @@
+/*
+ * fefo.cpp — lista FEFO (First Expired, First Out) por inserção ordenada (Unidade 2).
+ * Equivalente Java: com.hemoflow.hemoflow.estoque.FilaFEFO (adicionar, proxima),
+ *   que delega a caminhada a com.hemoflow.hemoflow.estruturas.ListaEncadeada.inserirOrdenado.
+ * Tempo: fefo_inserir_ordenado O(n) — o while com NoFefo** p anda até a posição
+ *   pela validade (pior caso: bolsa que vence depois de todas, n passos);
+ *   fefo_remover_primeira O(1) se nada venceu (só tira a cabeça), O(q) para q
+ *   vencidas descartadas na frente. Espaço: O(n), um NoFefo por bolsa.
+ * C++ x Java: validade int AAAAMMDD e "hoje" por parâmetro, malloc/free manuais;
+ *   em Java validade é LocalDate, "hoje" vem de um Clock e o GC libera os nós.
+ */
 #include "fefo.hpp"
 #include <stdio.h>
 #include <stdlib.h>
