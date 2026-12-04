@@ -190,3 +190,10 @@ As duas implementações partem da origem do pedido e, em cada vértice, percorr
 Por ser uma heurística gulosa, o resultado não garante o menor custo total e pode não alcançar o destino mesmo existindo outro caminho. Não há retrocesso. As funções públicas `vizinho_mais_proximo` / `RoteadorVizinhoMaisProximo` e o endpoint `/rotas/vizinho-mais-proximo` seguem com esses nomes para compatibilidade.
 
 **Testes:** `teste_roteador.cpp` (C++) e `AlgoritmosU2Test`/`RedeServiceTest` (Java) cobrem origem igual ao destino, destinos ausentes, escolha local de menor tempo, empates, becos sem saída e custos acumulados acima do limite de `int`.
+
+## 10. Fluxo integrado do pedido (demonstração C++)
+
+**C++:** `c_structures/main_integrado_u2.cpp` (compilar e executar com `c_structures/compile_integrado.sh`).
+**Java:** `estoque/ProcessadorPedidoService.java` (`processarPedido`), apoiado em `IndiceEstoque.candidatasCompativeis` / `candidatasCompativeisExatas`.
+
+O programa C++ não traz regra nova: encadeia as funções das seções 5 a 9 na mesma ordem do serviço Java. Para um pedido (tipo do receptor, hemocomponente), consulta na tabela hash o grupo de cada tipo doador, filtra pela matriz ABO/Rh (hemácias) ou por tipo idêntico (demais componentes), junta as candidatas em ordem FEFO global com `fefo_inserir_ordenado` e tenta, nessa ordem, a rota pelo vizinho mais próximo até o hospital, escolhendo a primeira bolsa com rota encontrada. Os dados são fixos e pequenos e incluem um caso em que a bolsa mais próxima do vencimento é incompatível e é descartada, uma bolsa compatível sem rota e uma rota gulosa mais longa que a ligação direta. Diferenças em relação ao Java: não há banco nem transação, e a bolsa escolhida não é retirada do índice (no Java isso ocorre após o commit); no Java a junção FEFO dos grupos usa `List.sort` (O(k log k)), e no C++ a inserção ordenada (O(k²) no pior caso).
