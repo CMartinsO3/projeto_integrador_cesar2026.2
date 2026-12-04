@@ -237,3 +237,27 @@
     gap: .55rem;
   }
 }
+
+/* ── Gráficos estatísticos (página /estatisticas; ver static/js/charts.js) ── */
+.chart { width: 100%; overflow-x: auto; }
+.chart-svg { width: 100%; height: auto; max-height: 340px; font-family: var(--font-sans); }
+.chart-bar { fill: var(--color-teal); }
+.chart-bar:hover { fill: var(--color-teal-deep); }
+.chart-grid { stroke: var(--color-line); stroke-width: 1; }
+.chart-axis { stroke: var(--color-ink-soft); stroke-width: 1; }
+.chart-tick { fill: var(--color-ink-soft); font-size: 10px; }
+.chart-value { fill: var(--color-ink); font-size: 11px; font-weight: 700; }
+.chart-axis-title { fill: var(--color-muted); font-size: 10px; }
+.chart-whisker { stroke: var(--color-navy); stroke-width: 2; }
+.chart-box { fill: var(--color-teal-soft); stroke: var(--color-teal); stroke-width: 2; }
+.chart-median { stroke: var(--color-danger); stroke-width: 3; }
+.chart-line { fill: none; stroke: var(--color-burgundy); stroke-width: 2.5; }
+.chart-dot { fill: var(--color-burgundy); }
+.chart-trend { stroke: var(--color-navy); stroke-width: 2; stroke-dasharray: 6 4; }
+.chart-empty { color: var(--color-muted); font-size: .9rem; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: .5rem 0 0; padding: 0; list-style: none; color: var(--color-ink-soft); font-size: .8rem; }
+.chart-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.chart-swatch { display: inline-block; width: 18px; height: 10px; border-radius: 2px; }
+.chart-swatch.chart-bar { background: var(--color-teal); }
+.chart-swatch.chart-line-key { background: var(--color-burgundy); height: 3px; }
+.chart-swatch.chart-trend-key { height: 0; border-top: 2px dashed var(--color-navy); border-radius: 0; }
